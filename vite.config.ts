@@ -28,6 +28,9 @@ export default defineConfig({
       },
       workbox: {
         globPatterns: ['**/*.{js,css,html,svg,png,ico}'],
+        // Administrator diagnostics chunk is loaded on demand only (it needs a
+        // live backend session anyway), so keep it out of the offline precache.
+        globIgnores: ['**/AdminPage-*.js'],
         navigateFallback: '/index.html',
         navigateFallbackDenylist: [/^\/api/],
       },

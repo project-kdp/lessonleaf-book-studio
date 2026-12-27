@@ -8,6 +8,8 @@ interface BooksContextValue {
   duplicateBook: (id: string) => void;
   deleteBook: (id: string) => void;
   clearLocalBooks: () => void;
+  clearOwnBooks: () => void;
+  importBooks: (books: Book[]) => number;
   refresh: () => void;
 }
 
@@ -39,9 +41,23 @@ export function BooksProvider({ children }: { children: ReactNode }) {
     refresh();
   }, [refresh]);
 
+  const clearOwnBooks = useCallback(() => {
+    localBookRepository.clearOwn();
+    refresh();
+  }, [refresh]);
+
+  const importBooks = useCallback(
+    (books: Book[]) => {
+      const added = localBookRepository.importBooks(books);
+      refresh();
+      return added;
+    },
+    [refresh],
+  );
+
   const value = useMemo(
-    () => ({ books, createBook, duplicateBook, deleteBook, clearLocalBooks, refresh }),
-    [books, createBook, duplicateBook, deleteBook, clearLocalBooks, refresh],
+    () => ({ books, createBook, duplicateBook, deleteBook, clearLocalBooks, clearOwnBooks, importBooks, refresh }),
+    [books, createBook, duplicateBook, deleteBook, clearLocalBooks, clearOwnBooks, importBooks, refresh],
   );
 
   return <BooksContext.Provider value={value}>{children}</BooksContext.Provider>;

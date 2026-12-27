@@ -219,8 +219,9 @@ export default function CreateBookPage() {
                 <li>Fastest route to a first draft</li>
                 <li>Smart defaults for every setting</li>
                 <li>Edit anything afterwards</li>
+                <li>Automatic creation is coming soon — for now this creates your book ready to build</li>
               </ul>
-              <span className="badge badge-phase">Full AI generation arrives in Phase 3</span>
+              <span className="badge badge-phase">Automatic creation · Coming soon</span>
             </button>
 
             <button
@@ -360,7 +361,7 @@ export default function CreateBookPage() {
                     onChange={(e) => set('topics', e.target.value)}
                     placeholder="e.g. addition, shapes, times tables"
                   />
-                  <small className="field-hint">Comma-separated — used by the AI generation engine in Phase 3.</small>
+                  <small className="field-hint">Comma-separated — these guide automatic creation when it launches.</small>
                 </label>
                 <label className="field field-full">
                   <span>Description</span>
@@ -486,8 +487,8 @@ export default function CreateBookPage() {
               <h3>{draft.creationMode === 'automatic' ? 'Automatic mode' : 'Guided mode'}</h3>
               <p>
                 {draft.creationMode === 'automatic'
-                  ? 'Your book will be created as a draft now. Full AI content generation arrives in Phase 3 and will fill its pages from your topics and settings then — you will approve major decisions before anything is generated at scale.'
-                  : 'Your book will be created as a draft now, ready for you to build page by page in the editor (Phase 2+).'}
+                  ? 'Your book will be created as a draft now, ready for you to build. Automatic page creation is coming soon — when it launches, it will use your topics and settings, and you will always review the results first.'
+                  : 'Your book will be created as a draft now, ready for you to build page by page when the page editor launches.'}
               </p>
             </Card>
           </div>
@@ -548,7 +549,7 @@ export default function CreateBookPage() {
             </dl>
             <div className="alert alert-info">
               {draft.creationMode === 'automatic'
-                ? 'Automatic Creation creates this book as a draft now. Full AI content generation arrives in Phase 3 — no AI generation runs yet, and none will run without agreed limits.'
+                ? 'Automatic Creation creates this book as a draft now, ready for you to build. Automatic page creation is coming soon and will always be reviewed by you before use.'
                 : 'Guided Creation will create this book as a draft, ready to open and build page by page.'}
             </div>
           </Card>

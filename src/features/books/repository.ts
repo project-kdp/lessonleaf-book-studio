@@ -18,6 +18,10 @@ export interface BookRepository {
   duplicate(id: string): Book | null;
   remove(id: string): void;
   clearAll(): void;
+  /** Remove only the customer's own projects — samples and cover templates are never deleted. */
+  clearOwn(): void;
+  /** Merge restored projects (from a backup file), returning how many were added. */
+  importBooks(books: Book[]): number;
 }
 
 const STORAGE_KEY = 'lessonleaf.books.v1';
@@ -107,5 +111,26 @@ export const localBookRepository: BookRepository = {
 
   clearAll() {
     writeAll([]);
+  },
+
+  clearOwn() {
+    writeAll(readAll().filter((b) => b.isSample));
+  },
+
+  importBooks(restored) {
+    const existing = readAll();
+    const ids = new Set(existing.map((b) => b.id));
+    const added: Book[] = [];
+    for (const raw of restored) {
+      if (!raw || typeof raw !== 'object') continue;
+      const candidate = raw as Book;
+      if (!candidate.title || !candidate.category) continue;
+      const book = normalizeBook({ ...candidate, isSample: false });
+      if (ids.has(book.id)) book.id = crypto.randomUUID();
+      ids.add(book.id);
+      added.push(book);
+    }
+    if (added.length) writeAll([...added, ...existing]);
+    return added.length;
   },
 };

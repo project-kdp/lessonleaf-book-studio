@@ -42,11 +42,11 @@ export default function BookDetailPage() {
     book.creationMode === 'automatic'
       ? [
           'Review the book settings below and adjust topics or difficulty.',
-          'Phase 3: run Automatic Creation to draft pages (with agreed AI limits).',
+          'Automatic creation is coming soon — when it launches, you can draft pages from your settings and review them first.',
           'Open the editor to customise pages, then export to PDF.',
         ]
       : [
-          'Open the editor (Phase 2) to build pages step by step.',
+          'The page editor is coming soon — build your pages there step by step.',
           'Add your own content or use guided templates.',
           'Export to PDF / print-ready file when you are happy.',
         ];
@@ -140,7 +140,7 @@ export default function BookDetailPage() {
             {book.description && <p className="detail-description">{book.description}</p>}
 
             <div className="thesis-actions">
-              <Button disabled title="Page editor arrives in Phase 2">
+              <Button disabled title="The page editor is coming soon">
                 <PencilLine size={16} /> Open editor
               </Button>
               <Button variant="secondary" disabled title="PDF export arrives in a later phase">
@@ -184,8 +184,8 @@ export default function BookDetailPage() {
             <Card className="mini-feature">
               <FileText size={22} />
               <h3>Page editor</h3>
-              <p>Build and edit pages visually — Phase 2.</p>
-              <span className="badge badge-phase">Coming next</span>
+              <p>Build and edit pages visually in the page editor.</p>
+              <span className="badge badge-phase">Coming soon</span>
             </Card>
             <Card className="mini-feature">
               <KeyRound size={22} />
@@ -195,7 +195,7 @@ export default function BookDetailPage() {
                   ? 'An answer-key section will be generated with the pages.'
                   : 'No answer key selected for this book.'}
               </p>
-              <span className="badge badge-phase">Coming next</span>
+              <span className="badge badge-phase">Coming soon</span>
             </Card>
           </div>
         </div>

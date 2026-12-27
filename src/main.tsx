@@ -1,7 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import App from './App';
+import { getReduceMotion } from './lib/profile';
 import './styles.css';
+
+if (getReduceMotion()) document.documentElement.classList.add('reduce-motion');
 
 // Register the PWA service worker (production builds only are cached/offline-capable).
 if ('serviceWorker' in navigator && import.meta.env.PROD) {

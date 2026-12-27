@@ -41,3 +41,5 @@ The preview SVG and the planned PDF export share one source of truth: `CoverConf
 - `05-wizard-configure-cover.png` — configure step with live cover preview + template picker
 - `06-dashboard-mobile.png` · `07-my-books-mobile.png` · `08-cover-templates-mobile.png` — responsive mobile views (390px, no horizontal overflow)
 - `09-wizard-mobile.png` · `10-wizard-configure-mobile.png` — creation wizard on mobile
+- `11-settings-desktop.png` · `13-settings-mobile.png` — customer Settings (Account, Appearance, Storage, Backup, Help)
+- `12-dashboard-greeting-desktop.png` — dashboard with a saved customer name

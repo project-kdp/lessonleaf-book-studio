@@ -16,6 +16,7 @@ import {
 import { useBooks } from '../context/BooksContext';
 import { CATEGORIES } from '../features/books/categories';
 import CategoryArt from '../components/CategoryArt';
+import { getProfile } from '../lib/profile';
 import BookCover from '../components/BookCover';
 import { ButtonLink, Card, StatusBadge } from '../components/ui';
 
@@ -35,7 +36,8 @@ export default function DashboardPage() {
   const inProgress = ownBooks.filter((b) => b.status === 'in_progress' || b.status === 'draft').length;
   const completed = ownBooks.filter((b) => b.status === 'ready').length;
   const totalPages = ownBooks.reduce((sum, b) => sum + b.pageCount, 0);
-  const recent = [...books].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
+  const recent = [...ownBooks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
+  const profileName = getProfile().name.trim();
   const byCategory = (id: string) => ownBooks.filter((b) => b.category === id).length;
   const samplesByCategory = (id: string) => sampleBooks.filter((b) => b.category === id).length;
 
@@ -49,7 +51,16 @@ export default function DashboardPage() {
               <Sparkles size={14} /> Your creative publishing studio
             </span>
             <h1>
-              {greeting()}, <span className="hero-accent">creator!</span>
+              {greeting()}
+              {profileName ? (
+                <>
+                  , <span className="hero-accent">{profileName.split(' ')[0]}!</span>
+                </>
+              ) : (
+                <>
+                  , <span className="hero-accent">creator!</span>
+                </>
+              )}
             </h1>
             <p className="hero-sub">
               Design beautiful workbooks, activity books and puzzle books — let the studio draft them
@@ -69,7 +80,7 @@ export default function DashboardPage() {
               <strong>
                 <Wand2 size={18} className="mode-link" /> Automatic Creation
               </strong>
-              <p>Describe your idea — in Phase 3 the studio will draft the whole book for you to refine.</p>
+              <p>Describe your idea — automatic creation is coming soon and will draft the whole book for you to refine.</p>
               <span className="mode-link">
                 Start automatically <ArrowRight size={15} />
               </span>
@@ -201,7 +212,7 @@ export default function DashboardPage() {
       <div className="section-head">
         <div>
           <h2>Recently created books</h2>
-          <p>Pick up right where you left off. Sample books are labelled.</p>
+          <p>Your most recently updated projects, all in one place.</p>
         </div>
         <Link to="/books" className="text-link">
           View my library <ArrowRight size={15} />
@@ -244,6 +255,45 @@ export default function DashboardPage() {
             </article>
           ))}
         </section>
+      )}
+
+      {/* Examples & inspiration — LessonLeaf starter projects, kept separate from yours */}
+      {sampleBooks.length > 0 && (
+        <>
+          <div className="section-head">
+            <div>
+              <h2>Examples &amp; inspiration</h2>
+              <p>Starter projects created by LessonLeaf to show what's possible. Open one to explore it — or create your own version.</p>
+            </div>
+            <Link to="/books?segment=examples" className="text-link">
+              Browse all examples <ArrowRight size={15} />
+            </Link>
+          </div>
+          <section className="books-list" aria-label="Example projects">
+            {sampleBooks.map((book) => (
+              <article key={book.id} className="book-row">
+                <Link to={`/books/${book.id}`} aria-label={`Open example ${book.title}`}>
+                  <BookCover book={book} />
+                </Link>
+                <div className="book-row-main">
+                  <span className="sample-tag" style={{ alignSelf: 'flex-start' }}>Example project</span>
+                  <Link to={`/books/${book.id}`} className="book-title-link">
+                    <h3>{book.title}</h3>
+                  </Link>
+                  {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
+                  <p className="book-meta">
+                    <span><FileText size={14} /> {book.pageCount}-page target · {book.pageSize} · {book.ageRange}</span>
+                  </p>
+                </div>
+                <div className="book-row-actions">
+                  <ButtonLink to={`/books/${book.id}`} variant="secondary">
+                    <PencilLine size={15} /> Open example
+                  </ButtonLink>
+                </div>
+              </article>
+            ))}
+          </section>
+        </>
       )}
 
       {/* E · Quick access */}

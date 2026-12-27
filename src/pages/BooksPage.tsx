@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useSearchParams } from 'react-router-dom';
 import {
   ArrowDownWideNarrow,
   BookPlus,
@@ -22,6 +22,7 @@ type CategoryFilter = 'all' | BookCategory;
 type StatusFilter = 'all' | BookStatus;
 type SortKey = 'modified-desc' | 'modified-asc' | 'created-desc' | 'created-asc' | 'title-asc' | 'pages-desc';
 type ViewMode = 'grid' | 'list';
+type LibrarySegment = 'mine' | 'examples';
 
 const SORT_OPTIONS: { value: SortKey; label: string }[] = [
   { value: 'modified-desc', label: 'Recently modified' },
@@ -37,6 +38,13 @@ const fmt = (iso: string) =>
 
 export default function BooksPage() {
   const { books, duplicateBook, deleteBook } = useBooks();
+  const [params] = useSearchParams();
+  // Your projects and LessonLeaf examples are kept in separate areas.
+  const [segment, setSegment] = useState<LibrarySegment>(() =>
+    params.get('segment') === 'examples' ? 'examples' : 'mine',
+  );
+  const ownCount = books.filter((b) => !b.isSample).length;
+  const sampleCount = books.filter((b) => b.isSample).length;
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
@@ -61,7 +69,8 @@ export default function BooksPage() {
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    const list = books
+    const segmentBooks = books.filter((b) => (segment === 'examples' ? b.isSample : !b.isSample));
+    const list = segmentBooks
       .filter((b) => category === 'all' || b.category === category)
       .filter((b) => status === 'all' || b.status === status)
       .filter(
@@ -80,7 +89,7 @@ export default function BooksPage() {
       'pages-desc': (a, b) => b.pageCount - a.pageCount,
     };
     return [...list].sort(by[sort]);
-  }, [books, query, category, status, sort]);
+  }, [books, segment, query, category, status, sort]);
 
   const deleteControls = (id: string) =>
     confirmDeleteId === id ? (
@@ -108,13 +117,36 @@ export default function BooksPage() {
     <>
       <PageHeader
         title="My Books"
-        subtitle={`${filtered.length} shown · ${books.length} in library${books.some((b) => b.isSample) ? ` (${books.filter((b) => b.isSample).length} labelled samples)` : ''} · target page counts until the page editor launches`}
+        subtitle={
+          segment === 'examples'
+            ? `${filtered.length} example projects created by LessonLeaf for inspiration — separate from your own work`
+            : `${filtered.length} of your projects · target page counts until the page editor launches`
+        }
         actions={
           <ButtonLink to="/books/new">
             <BookPlus size={17} /> Create New Book
           </ButtonLink>
         }
       />
+
+      <div className="segment-tabs" role="tablist" aria-label="Library area">
+        <button
+          role="tab"
+          aria-selected={segment === 'mine'}
+          className={`segment-tab ${segment === 'mine' ? 'segment-tab-active' : ''}`}
+          onClick={() => setSegment('mine')}
+        >
+          My projects <span className="segment-count">{ownCount}</span>
+        </button>
+        <button
+          role="tab"
+          aria-selected={segment === 'examples'}
+          className={`segment-tab ${segment === 'examples' ? 'segment-tab-active' : ''}`}
+          onClick={() => setSegment('examples')}
+        >
+          Examples &amp; inspiration <span className="segment-count">{sampleCount}</span>
+        </button>
+      </div>
 
       <Card className="filters-card">
         <label className="search-box">
@@ -182,11 +214,13 @@ export default function BooksPage() {
           icon={<BookPlus size={30} />}
           title="No books found"
           message={
-            books.length === 0
-              ? 'Your library is empty. Create your first workbook, activity book, puzzle book or language learning book — with a beautiful cover.'
-              : 'Try a different search or filter.'
+            segment === 'examples'
+              ? 'No examples match this search. Try a different filter — examples are starter projects from LessonLeaf, kept separate from your own work.'
+              : ownCount === 0
+                ? 'You have no projects yet. Create your first workbook, activity book, puzzle book or language learning book — examples to inspire you are in the Examples tab.'
+                : 'Try a different search or filter.'
           }
-          action={books.length === 0 ? <ButtonLink to="/books/new">Create a book</ButtonLink> : undefined}
+          action={segment === 'mine' && ownCount === 0 ? <ButtonLink to="/books/new">Create a book</ButtonLink> : undefined}
         />
       ) : view === 'grid' ? (
         <section className="books-grid">

@@ -10,7 +10,6 @@ import {
   Settings,
   X,
 } from 'lucide-react';
-import { env } from '../../lib/env';
 
 const NAV = [
   { to: '/', label: 'Dashboard', icon: LayoutGrid, end: true },
@@ -62,15 +61,10 @@ export default function AppShell({ children }: { children?: ReactNode }) {
 
         <div className="sidebar-footer">
           <div className="sidebar-status">
-            <span className="dot dot-warn" />
-            <span>{env.supabaseConfigured ? 'Supabase connected' : 'Local workspace'}</span>
+            <span className="dot dot-ok" />
+            <span>Saved on this device</span>
           </div>
-          <p className="sidebar-version">
-            {env.supabaseConfigured
-              ? 'Backend linked · books saved locally (cloud sync arrives with accounts in Phase 2)'
-              : 'Projects saved in this browser'}
-          </p>
-          <p className="sidebar-version">Phase 1 · Design revision v0.2.0</p>
+          <p className="sidebar-version">Your projects stay in your browser for now. Online accounts are coming soon.</p>
         </div>
       </aside>
 
@@ -88,9 +82,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             <strong>LessonLeaf Book Studio</strong>
           </div>
           <div className="topbar-right">
-            <span className="topbar-pill" title="Cloud synchronisation activates once accounts launch (Phase 2)">
-              <span className="dot dot-warn" />
-              {env.supabaseConfigured ? 'Supabase connected · local saving' : 'Local workspace'}
+            <span className="topbar-pill" title="Your projects are saved on this device automatically">
+              <span className="dot dot-ok" />
+              Saved on this device
             </span>
             <button className="btn topbar-create" onClick={() => navigate('/books/new')}>
               <BookPlus size={16} /> New Book

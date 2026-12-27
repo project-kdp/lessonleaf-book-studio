@@ -411,3 +411,71 @@ input, select, textarea { font: inherit; }
   .book-row { flex-wrap: wrap; }
   .book-row .book-cover { width: 64px; }
 }
+
+/* ── Settings (customer) ─────────────────────────────────── */
+.profile-row { display: flex; gap: 18px; align-items: flex-start; }
+.profile-avatar {
+  width: 60px; height: 60px; border-radius: 50%; flex: none; display: grid; place-items: center;
+  background: linear-gradient(135deg, var(--teal), var(--purple)); color: #fff;
+  font-family: 'Fraunces', serif; font-size: 26px; font-weight: 700;
+  box-shadow: 0 8px 18px rgba(14,149,148,0.3);
+}
+.form-success { color: var(--teal-dark); font-weight: 700; font-size: 14px; }
+.theme-fieldset { border: 1px solid var(--line); border-radius: 16px; padding: 16px; margin: 0; display: flex; flex-direction: column; gap: 10px; }
+.theme-fieldset legend { font-weight: 800; color: var(--navy); padding: 0 8px; }
+.theme-option {
+  display: flex; align-items: center; gap: 12px; border: 1.5px solid var(--line); border-radius: 14px;
+  padding: 13px 16px; cursor: pointer; background: #fff;
+}
+.theme-option:hover { border-color: var(--teal); }
+.theme-option input { width: 19px; height: 19px; accent-color: var(--teal-dark); flex: none; }
+.theme-option > span:first-of-type { display: flex; flex-direction: column; flex: 1; min-width: 0; }
+.theme-option .badge { flex: none; }
+.theme-option small { color: var(--muted); font-size: 12.5px; }
+.theme-option .badge { margin-left: auto; }
+.theme-option-disabled { opacity: 0.62; cursor: not-allowed; background: var(--bg); }
+.theme-option-disabled:hover { border-color: var(--line); }
+.storage-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 18px 0 6px; }
+.storage-stats > div { background: var(--bg); border: 1px solid var(--line); border-radius: 16px; padding: 16px; text-align: center; }
+.storage-stats strong { font-family: 'Fraunces', serif; font-size: 28px; display: block; color: var(--navy); }
+.storage-stats span { color: var(--muted); font-size: 12.5px; }
+.manage-block { border-top: 1px solid var(--line); margin-top: 20px; padding-top: 20px; }
+.manage-block h3 { font-size: 18px; margin-bottom: 8px; }
+.danger-panel { background: var(--danger-bg); border: 1.5px solid #f0b8b2; border-radius: 16px; padding: 18px; margin-top: 14px; line-height: 1.6; }
+.danger-panel h4 { margin: 0 0 8px; font-family: 'Fraunces', serif; color: var(--danger); font-size: 18px; }
+.faq-list { display: flex; flex-direction: column; gap: 10px; }
+.faq-list details { border: 1px solid var(--line); border-radius: 14px; padding: 14px 18px; background: var(--bg); }
+.faq-list summary { font-weight: 700; cursor: pointer; color: var(--navy); }
+.faq-list details p { color: var(--muted); margin-top: 9px; line-height: 1.6; font-size: 14px; }
+.support-row {
+  display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap;
+  border-top: 1px solid var(--line); margin-top: 18px; padding-top: 18px;
+}
+.support-row span { display: flex; flex-direction: column; }
+.support-row small { color: var(--muted); margin-top: 2px; }
+
+/* ── Library segments (My projects / Examples) ───────────── */
+.segment-tabs { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.segment-tab {
+  display: inline-flex; align-items: center; gap: 9px; background: #fff; border: 1.5px solid var(--line);
+  border-radius: 999px; padding: 11px 18px; font-weight: 800; font-size: 14.5px; color: var(--muted); transition: 0.15s ease;
+}
+.segment-tab:hover { border-color: var(--teal); color: var(--navy); }
+.segment-tab-active { background: var(--navy); color: #fff; border-color: var(--navy); box-shadow: 0 8px 18px rgba(22,35,58,0.22); }
+.segment-count { background: var(--teal-soft); color: var(--teal-dark); border-radius: 999px; padding: 2px 10px; font-size: 12.5px; font-weight: 800; }
+.segment-tab-active .segment-count { background: var(--yellow); color: #4a3200; }
+
+/* ── Admin diagnostics (protected) ───────────────────────── */
+.admin-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 18px; }
+
+/* ── Accessibility preferences ───────────────────────────── */
+.reduce-motion *, .reduce-motion *::before, .reduce-motion *::after {
+  transition: none !important; animation: none !important; scroll-behavior: auto !important;
+}
+
+@media (max-width: 620px) {
+  .profile-row { flex-direction: column; }
+  .storage-stats { grid-template-columns: 1fr; }
+  .segment-tabs { flex-direction: column; align-items: stretch; }
+  .segment-tab { justify-content: center; }
+}
