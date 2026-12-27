@@ -1,6 +1,17 @@
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { BookPlus, Copy, Search, Trash2 } from 'lucide-react';
+import {
+  ArrowDownWideNarrow,
+  BookPlus,
+  CalendarDays,
+  Copy,
+  FileText,
+  LayoutGrid,
+  List,
+  PencilLine,
+  Search,
+  Trash2,
+} from 'lucide-react';
 import { useBooks } from '../context/BooksContext';
 import { CATEGORIES, categoryById } from '../features/books/categories';
 import type { BookCategory, BookStatus } from '../features/books/types';
@@ -9,17 +20,48 @@ import { Button, ButtonLink, Card, EmptyState, PageHeader, StatusBadge } from '.
 
 type CategoryFilter = 'all' | BookCategory;
 type StatusFilter = 'all' | BookStatus;
+type SortKey = 'modified-desc' | 'modified-asc' | 'created-desc' | 'created-asc' | 'title-asc' | 'pages-desc';
+type ViewMode = 'grid' | 'list';
+
+const SORT_OPTIONS: { value: SortKey; label: string }[] = [
+  { value: 'modified-desc', label: 'Recently modified' },
+  { value: 'modified-asc', label: 'Oldest modified' },
+  { value: 'created-desc', label: 'Newest first' },
+  { value: 'created-asc', label: 'Oldest first' },
+  { value: 'title-asc', label: 'Title A–Z' },
+  { value: 'pages-desc', label: 'Most pages' },
+];
+
+const fmt = (iso: string) =>
+  new Date(iso).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
 
 export default function BooksPage() {
   const { books, duplicateBook, deleteBook } = useBooks();
   const [query, setQuery] = useState('');
   const [category, setCategory] = useState<CategoryFilter>('all');
   const [status, setStatus] = useState<StatusFilter>('all');
+  const [sort, setSort] = useState<SortKey>('modified-desc');
+  const [view, setView] = useState<ViewMode>(() => {
+    try {
+      return localStorage.getItem('lessonleaf.booksView') === 'list' ? 'list' : 'grid';
+    } catch {
+      return 'grid';
+    }
+  });
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
+
+  const setViewMode = (v: ViewMode) => {
+    setView(v);
+    try {
+      localStorage.setItem('lessonleaf.booksView', v);
+    } catch {
+      /* ignore */
+    }
+  };
 
   const filtered = useMemo(() => {
     const q = query.trim().toLowerCase();
-    return books
+    const list = books
       .filter((b) => category === 'all' || b.category === category)
       .filter((b) => status === 'all' || b.status === status)
       .filter(
@@ -28,15 +70,45 @@ export default function BooksPage() {
           b.title.toLowerCase().includes(q) ||
           b.subtitle.toLowerCase().includes(q) ||
           b.topics.toLowerCase().includes(q),
-      )
-      .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt));
-  }, [books, query, category, status]);
+      );
+    const by: Record<SortKey, (a: (typeof list)[number], b: (typeof list)[number]) => number> = {
+      'modified-desc': (a, b) => b.updatedAt.localeCompare(a.updatedAt),
+      'modified-asc': (a, b) => a.updatedAt.localeCompare(b.updatedAt),
+      'created-desc': (a, b) => b.createdAt.localeCompare(a.createdAt),
+      'created-asc': (a, b) => a.createdAt.localeCompare(b.createdAt),
+      'title-asc': (a, b) => a.title.localeCompare(b.title),
+      'pages-desc': (a, b) => b.pageCount - a.pageCount,
+    };
+    return [...list].sort(by[sort]);
+  }, [books, query, category, status, sort]);
+
+  const deleteControls = (id: string) =>
+    confirmDeleteId === id ? (
+      <>
+        <Button
+          variant="danger"
+          onClick={() => {
+            deleteBook(id);
+            setConfirmDeleteId(null);
+          }}
+        >
+          Confirm delete
+        </Button>
+        <Button variant="ghost" onClick={() => setConfirmDeleteId(null)}>
+          Cancel
+        </Button>
+      </>
+    ) : (
+      <Button variant="ghost" className="btn-danger-ghost" onClick={() => setConfirmDeleteId(id)}>
+        <Trash2 size={15} /> Delete
+      </Button>
+    );
 
   return (
     <>
       <PageHeader
         title="My Books"
-        subtitle={`${books.length} ${books.length === 1 ? 'book' : 'books'} in your library`}
+        subtitle={`${filtered.length} of ${books.length} ${books.length === 1 ? 'book' : 'books'} · your creative library`}
         actions={
           <ButtonLink to="/books/new">
             <BookPlus size={17} /> Create New Book
@@ -54,7 +126,7 @@ export default function BooksPage() {
             aria-label="Search books"
           />
         </label>
-        <div className="filter-group" role="tablist" aria-label="Filter by category">
+        <div className="filter-group" aria-label="Filter by category">
           <button className={`chip ${category === 'all' ? 'chip-active' : ''}`} onClick={() => setCategory('all')}>
             All categories
           </button>
@@ -80,23 +152,46 @@ export default function BooksPage() {
           <option value="ready">Ready</option>
           <option value="archived">Archived</option>
         </select>
+        <label className="mini-toggle">
+          <ArrowDownWideNarrow size={16} />
+          <select
+            className="select"
+            value={sort}
+            onChange={(e) => setSort(e.target.value as SortKey)}
+            aria-label="Sort books"
+          >
+            {SORT_OPTIONS.map((o) => (
+              <option key={o.value} value={o.value}>
+                {o.label}
+              </option>
+            ))}
+          </select>
+        </label>
+        <div className="view-toggle" role="group" aria-label="View mode">
+          <button className={view === 'grid' ? 'active' : ''} onClick={() => setViewMode('grid')} aria-pressed={view === 'grid'}>
+            <LayoutGrid size={15} /> Grid
+          </button>
+          <button className={view === 'list' ? 'active' : ''} onClick={() => setViewMode('list')} aria-pressed={view === 'list'}>
+            <List size={15} /> List
+          </button>
+        </div>
       </Card>
 
       {filtered.length === 0 ? (
         <EmptyState
-          icon={<BookPlus size={28} />}
+          icon={<BookPlus size={30} />}
           title="No books found"
           message={
             books.length === 0
-              ? 'Your library is empty. Create your first workbook, activity book or puzzle book.'
+              ? 'Your library is empty. Create your first workbook, activity book, puzzle book or language learning book — with a beautiful cover.'
               : 'Try a different search or filter.'
           }
           action={books.length === 0 ? <ButtonLink to="/books/new">Create a book</ButtonLink> : undefined}
         />
-      ) : (
+      ) : view === 'grid' ? (
         <section className="books-grid">
           {filtered.map((book) => (
-            <Card key={book.id} className="book-card">
+            <article key={book.id} className="book-card">
               <Link to={`/books/${book.id}`} className="book-card-cover" aria-label={`Open ${book.title}`}>
                 <BookCover book={book} large />
               </Link>
@@ -112,37 +207,62 @@ export default function BooksPage() {
                 </Link>
                 {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
                 <p className="book-meta">
-                  {book.ageRange} · {book.pageCount} pages · {book.pageSize} ·{' '}
-                  {book.creationMode === 'automatic' ? 'Automatic' : 'Guided'}
+                  <span><FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange}</span>
+                  <span><CalendarDays size={14} /> Modified {fmt(book.updatedAt)}</span>
                 </p>
                 {book.isSample && <span className="sample-tag">Sample book</span>}
                 <div className="book-card-actions">
+                  <ButtonLink to={`/books/${book.id}`} variant="secondary">
+                    <PencilLine size={15} /> Open / Edit
+                  </ButtonLink>
                   <Button variant="ghost" onClick={() => duplicateBook(book.id)} title="Duplicate book">
                     <Copy size={15} /> Duplicate
                   </Button>
-                  {confirmDeleteId === book.id ? (
-                    <>
-                      <Button
-                        variant="danger"
-                        onClick={() => {
-                          deleteBook(book.id);
-                          setConfirmDeleteId(null);
-                        }}
-                      >
-                        Confirm delete
-                      </Button>
-                      <Button variant="ghost" onClick={() => setConfirmDeleteId(null)}>
-                        Cancel
-                      </Button>
-                    </>
-                  ) : (
-                    <Button variant="ghost" className="btn-danger-ghost" onClick={() => setConfirmDeleteId(book.id)}>
-                      <Trash2 size={15} /> Delete
-                    </Button>
-                  )}
+                  {deleteControls(book.id)}
                 </div>
               </div>
-            </Card>
+            </article>
+          ))}
+        </section>
+      ) : (
+        <section className="books-list">
+          {filtered.map((book) => (
+            <article key={book.id} className="book-row">
+              <Link to={`/books/${book.id}`} aria-label={`Open ${book.title}`}>
+                <BookCover book={book} />
+              </Link>
+              <div className="book-row-main">
+                <div className="book-card-top" style={{ justifyContent: 'flex-start', gap: 10 }}>
+                  <span className="book-category" style={{ color: categoryById(book.category).accent }}>
+                    {categoryById(book.category).name}
+                  </span>
+                  <StatusBadge status={book.status} />
+                  {book.isSample && <span className="sample-tag">Sample</span>}
+                </div>
+                <Link to={`/books/${book.id}`} className="book-title-link">
+                  <h3>{book.title}</h3>
+                </Link>
+                {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
+                <p className="book-meta">
+                  <span>
+                    <FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange} ·{' '}
+                    {book.creationMode === 'automatic' ? 'Automatic' : 'Guided'}
+                  </span>
+                  <span>
+                    <CalendarDays size={14} /> Created {fmt(book.createdAt)} · Modified {fmt(book.updatedAt)}
+                  </span>
+                </p>
+              </div>
+              <div className="book-row-actions">
+                <ButtonLink to={`/books/${book.id}`} variant="secondary">
+                  <PencilLine size={15} /> Open / Edit
+                </ButtonLink>
+                <Button variant="ghost" onClick={() => duplicateBook(book.id)}>
+                  <Copy size={15} /> Duplicate
+                </Button>
+                {deleteControls(book.id)}
+              </div>
+            </article>
           ))}
         </section>
       )}

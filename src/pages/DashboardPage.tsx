@@ -3,195 +3,256 @@ import {
   ArrowRight,
   BookCopy,
   BookOpen,
+  CalendarDays,
   CheckCircle2,
-  Cloud,
-  Database,
-  Download,
-  Puzzle,
-  Shapes,
+  FileText,
+  Layers,
+  Palette,
+  PencilLine,
+  Settings as SettingsIcon,
   Sparkles,
   Wand2,
 } from 'lucide-react';
 import { useBooks } from '../context/BooksContext';
 import { CATEGORIES } from '../features/books/categories';
-import { env } from '../lib/env';
+import CategoryArt from '../components/CategoryArt';
 import BookCover from '../components/BookCover';
-import { ButtonLink, Card, PageHeader, StatusBadge } from '../components/ui';
+import { ButtonLink, Card, StatusBadge } from '../components/ui';
 
-function StatCard({
-  icon,
-  label,
-  value,
-  hint,
-}: {
-  icon: React.ReactNode;
-  label: string;
-  value: number;
-  hint: string;
-}) {
-  return (
-    <Card className="stat-card">
-      <span className="stat-icon">{icon}</span>
-      <div>
-        <strong>{value}</strong>
-        <span className="stat-label">{label}</span>
-        <small>{hint}</small>
-      </div>
-    </Card>
-  );
+function greeting(): string {
+  const h = new Date().getHours();
+  if (h < 12) return 'Good morning';
+  if (h < 18) return 'Good afternoon';
+  return 'Good evening';
 }
 
 export default function DashboardPage() {
   const { books } = useBooks();
-  const recent = [...books]
-    .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))
-    .slice(0, 3);
+  const inProgress = books.filter((b) => b.status === 'in_progress' || b.status === 'draft').length;
+  const completed = books.filter((b) => b.status === 'ready').length;
+  const totalPages = books.reduce((sum, b) => sum + b.pageCount, 0);
+  const recent = [...books].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
   const byCategory = (id: string) => books.filter((b) => b.category === id).length;
 
   return (
     <>
-      <PageHeader
-        title="Welcome to your studio"
-        subtitle="Create educational workbooks, children's activity books and puzzle books — automatically or step by step."
-        actions={
-          <ButtonLink to="/books/new">
-            <Sparkles size={17} /> Create New Book
-          </ButtonLink>
-        }
-      />
-
-      <section className="stats-grid">
-        <StatCard icon={<BookCopy size={22} />} label="Total books" value={books.length} hint="In your library" />
-        <StatCard
-          icon={<BookOpen size={22} />}
-          label="Educational workbooks"
-          value={byCategory('educational_workbook')}
-          hint="Lessons & practice"
-        />
-        <StatCard
-          icon={<Shapes size={22} />}
-          label="Activity books"
-          value={byCategory('childrens_activity')}
-          hint="Playful learning"
-        />
-        <StatCard icon={<Puzzle size={22} />} label="Puzzle books" value={byCategory('puzzle_book')} hint="Word & logic" />
-      </section>
-
-      <section className="grid-2">
-        <Card>
-          <div className="card-head">
-            <h2>Start a new book</h2>
+      {/* A · Welcome */}
+      <section className="hero">
+        <div className="hero-inner">
+          <div>
+            <span className="hero-eyebrow">
+              <Sparkles size={14} /> Your creative publishing studio
+            </span>
+            <h1>
+              {greeting()}, <span className="hero-accent">creator!</span>
+            </h1>
+            <p className="hero-sub">
+              Design beautiful workbooks, activity books and puzzle books — let the studio draft them
+              automatically, or guide every page yourself.
+            </p>
+            <div className="hero-actions">
+              <ButtonLink to="/books/new" className="btn-hero">
+                <Sparkles size={18} /> Create New Book
+              </ButtonLink>
+              <ButtonLink to="/cover-templates" variant="ghost" className="btn-onhero">
+                <Palette size={17} /> Browse cover templates
+              </ButtonLink>
+            </div>
           </div>
-          <div className="mode-cards">
-            <Link to="/books/new?mode=automatic" className="mode-card">
-              <span className="mode-icon mode-auto">
-                <Wand2 size={22} />
-              </span>
-              <strong>Automatic Creation</strong>
-              <p>Describe what you want and let the studio draft the whole book for you.</p>
+          <div className="hero-modes">
+            <Link to="/books/new?mode=automatic" className="hero-mode">
+              <strong>
+                <Wand2 size={18} className="mode-link" /> Automatic Creation
+              </strong>
+              <p>Describe your idea — the studio drafts the whole book for you to refine.</p>
               <span className="mode-link">
                 Start automatically <ArrowRight size={15} />
               </span>
             </Link>
-            <Link to="/books/new?mode=guided" className="mode-card">
-              <span className="mode-icon mode-guided">
-                <CheckCircle2 size={22} />
-              </span>
-              <strong>Guided Creation</strong>
-              <p>Step-by-step wizard: choose a category, configure every detail yourself.</p>
+            <Link to="/books/new?mode=guided" className="hero-mode">
+              <strong>
+                <CheckCircle2 size={18} className="mode-link" /> Guided Creation
+              </strong>
+              <p>A calm step-by-step wizard — you're in control of every setting and page.</p>
               <span className="mode-link">
                 Start guided <ArrowRight size={15} />
               </span>
             </Link>
           </div>
-
-          <h3 className="section-label">Book categories</h3>
-          <ul className="category-list">
-            {CATEGORIES.map((c) => {
-              const Icon = c.icon;
-              return (
-                <li key={c.id}>
-                  <Link to={`/books/new?category=${c.id}`} className="category-row">
-                    <span className="category-row-icon" style={{ background: `${c.accent}1a`, color: c.accent }}>
-                      <Icon size={19} />
-                    </span>
-                    <span>
-                      <strong>{c.name}</strong>
-                      <small>{c.tagline}</small>
-                    </span>
-                    <span className="category-count">{byCategory(c.id)}</span>
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
-        </Card>
-
-        <div className="stack">
-          <Card>
-            <div className="card-head">
-              <h2>Recently updated</h2>
-              <Link to="/books" className="text-link">
-                View all <ArrowRight size={14} />
-              </Link>
-            </div>
-            {recent.length === 0 ? (
-              <p className="muted">No books yet — create your first one to get started.</p>
-            ) : (
-              <ul className="recent-list">
-                {recent.map((book) => (
-                  <li key={book.id}>
-                    <Link to={`/books/${book.id}`} className="recent-row">
-                      <BookCover book={book} />
-                      <span className="recent-meta">
-                        <strong>{book.title}</strong>
-                        <small>
-                          {book.pageCount} pages · {book.pageSize} ·{' '}
-                          {new Date(book.updatedAt).toLocaleDateString()}
-                        </small>
-                      </span>
-                      <StatusBadge status={book.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </Card>
-
-          <Card>
-            <div className="card-head">
-              <h2>Studio status</h2>
-            </div>
-            <ul className="status-list">
-              <li>
-                <Database size={17} />
-                <span>
-                  Database
-                  <small>{env.supabaseConfigured ? 'Supabase connected' : 'Local mode — add Supabase env vars to sync'}</small>
-                </span>
-                <span className={`badge ${env.supabaseConfigured ? 'badge-ready' : 'badge-draft'}`}>
-                  {env.supabaseConfigured ? 'Connected' : 'Local'}
-                </span>
-              </li>
-              <li>
-                <Cloud size={17} />
-                <span>
-                  Hosting
-                  <small>Netlify-ready build (netlify.toml included)</small>
-                </span>
-                <span className="badge badge-ready">Ready</span>
-              </li>
-              <li>
-                <Download size={17} />
-                <span>
-                  Installable app (PWA)
-                  <small>Manifest + offline shell configured</small>
-                </span>
-                <span className="badge badge-ready">Ready</span>
-              </li>
-            </ul>
-          </Card>
         </div>
+      </section>
+
+      {/* B · Overview statistics */}
+      <section className="stats-grid" aria-label="Overview statistics">
+        <Card className="stat-card">
+          <span className="stat-icon stat-teal"><BookCopy size={24} /></span>
+          <div>
+            <strong>{books.length}</strong>
+            <span className="stat-label">Total books</span>
+            <small>in your library</small>
+          </div>
+        </Card>
+        <Card className="stat-card">
+          <span className="stat-icon stat-amber"><PencilLine size={24} /></span>
+          <div>
+            <strong>{inProgress}</strong>
+            <span className="stat-label">In progress</span>
+            <small>drafts & active projects</small>
+          </div>
+        </Card>
+        <Card className="stat-card">
+          <span className="stat-icon stat-green"><CheckCircle2 size={24} /></span>
+          <div>
+            <strong>{completed}</strong>
+            <span className="stat-label">Completed</span>
+            <small>ready to export</small>
+          </div>
+        </Card>
+        <Card className="stat-card">
+          <span className="stat-icon stat-purple"><FileText size={24} /></span>
+          <div>
+            <strong>{totalPages}</strong>
+            <span className="stat-label">Total pages</span>
+            <small>across all books</small>
+          </div>
+        </Card>
+      </section>
+
+      <div className="category-stats" style={{ marginTop: 16 }} aria-label="Books by category">
+        {CATEGORIES.map((c) => {
+          const Icon = c.icon;
+          const count = byCategory(c.id);
+          const pct = books.length ? Math.round((count / books.length) * 100) : 0;
+          return (
+            <Card key={c.id} className="cat-stat">
+              <div className="cat-stat-top">
+                <span style={{ color: c.accent }}><Icon size={19} /></span>
+                {c.name.replace(' Books', '').replace("Children's Activity", "Children's Activity")}
+                <span className="count">{count}</span>
+              </div>
+              <div className="cat-stat-bar" role="presentation">
+                <div className="cat-stat-fill" style={{ width: `${Math.max(pct, count ? 4 : 0)}%`, background: c.accent }} />
+              </div>
+              <small>{pct}% of your library</small>
+            </Card>
+          );
+        })}
+      </div>
+
+      {/* C · Book creation categories */}
+      <div className="section-head">
+        <div>
+          <h2>What will you create today?</h2>
+          <p>Choose a category to start — every book gets a beautiful cover from our template gallery.</p>
+        </div>
+        <ButtonLink to="/books/new" variant="secondary">
+          <BookOpen size={16} /> Open the creator
+        </ButtonLink>
+      </div>
+      <section className="category-cards">
+        {CATEGORIES.map((c) => {
+          const Icon = c.icon;
+          const count = byCategory(c.id);
+          return (
+            <Link key={c.id} to={`/books/new?category=${c.id}`} className="category-card">
+              <div className="category-card-art">
+                <CategoryArt category={c.id} />
+              </div>
+              <div className="category-card-body">
+                <span className="book-category" style={{ color: c.accent }}>
+                  <Icon size={13} style={{ verticalAlign: -2 }} /> {c.tagline}
+                </span>
+                <h3>{c.name}</h3>
+                <p>{c.description}</p>
+                <div className="tag-row">
+                  {c.examples.slice(0, 3).map((ex) => (
+                    <span key={ex} className="tag">{ex}</span>
+                  ))}
+                </div>
+                <div className="category-card-foot">
+                  <span className="category-count">{count} {count === 1 ? 'book' : 'books'}</span>
+                  <span className="card-cta" style={{ color: c.accent }}>
+                    Create <ArrowRight size={15} />
+                  </span>
+                </div>
+              </div>
+            </Link>
+          );
+        })}
+      </section>
+
+      {/* D · Recently created books */}
+      <div className="section-head">
+        <div>
+          <h2>Recently created books</h2>
+          <p>Pick up right where you left off.</p>
+        </div>
+        <Link to="/books" className="text-link">
+          View my library <ArrowRight size={15} />
+        </Link>
+      </div>
+      {recent.length === 0 ? (
+        <Card className="empty-state">
+          <div className="empty-icon"><BookOpen size={28} /></div>
+          <h3>No books yet</h3>
+          <p>Create your first workbook, activity book, puzzle book or language learning book.</p>
+          <ButtonLink to="/books/new"><Sparkles size={16} /> Create a book</ButtonLink>
+        </Card>
+      ) : (
+        <section className="recent-grid">
+          {recent.map((book) => (
+            <article key={book.id} className="book-card">
+              <Link to={`/books/${book.id}`} className="book-card-cover" aria-label={`Open ${book.title}`}>
+                <BookCover book={book} large />
+              </Link>
+              <div className="book-card-body">
+                <div className="book-card-top">
+                  <span className="book-category" style={{ color: CATEGORIES.find((c) => c.id === book.category)?.accent }}>
+                    {CATEGORIES.find((c) => c.id === book.category)?.name}
+                  </span>
+                  <StatusBadge status={book.status} />
+                </div>
+                <Link to={`/books/${book.id}`} className="book-title-link"><h3>{book.title}</h3></Link>
+                {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
+                <p className="book-meta">
+                  <span><FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange}</span>
+                  <span><CalendarDays size={14} /> Modified {new Date(book.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
+                </p>
+                <div className="book-card-actions">
+                  <ButtonLink to={`/books/${book.id}`} variant="secondary">
+                    <PencilLine size={15} /> Open / Edit
+                  </ButtonLink>
+                </div>
+              </div>
+            </article>
+          ))}
+        </section>
+      )}
+
+      {/* E · Quick access */}
+      <div className="section-head">
+        <div>
+          <h2>Quick access</h2>
+          <p>Jump straight to where you need to be.</p>
+        </div>
+      </div>
+      <section className="quick-grid">
+        <Link to="/books" className="quick-tile">
+          <span className="quick-icon" style={{ background: 'linear-gradient(135deg,#0e9594,#2ea8e0)' }}><Layers size={22} /></span>
+          <span>My Books<small>Your whole library</small></span>
+        </Link>
+        <Link to="/books/new" className="quick-tile">
+          <span className="quick-icon" style={{ background: 'linear-gradient(135deg,#ff6b57,#ff8a3d)' }}><Sparkles size={22} /></span>
+          <span>Create New Book<small>Start a fresh project</small></span>
+        </Link>
+        <Link to="/cover-templates" className="quick-tile">
+          <span className="quick-icon" style={{ background: 'linear-gradient(135deg,#7c5cff,#b04dff)' }}><Palette size={22} /></span>
+          <span>Cover Templates<small>12 illustrated designs</small></span>
+        </Link>
+        <Link to="/settings" className="quick-tile">
+          <span className="quick-icon" style={{ background: 'linear-gradient(135deg,#16233a,#33507e)' }}><SettingsIcon size={22} /></span>
+          <span>Settings<small>Connections & storage</small></span>
+        </Link>
       </section>
     </>
   );

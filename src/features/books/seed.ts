@@ -1,11 +1,18 @@
 import type { Book } from './types';
+import { defaultTemplateForCategory } from '../covers/templates';
 
 /** Sample books shown on first run so the studio feels alive immediately.
  *  They live in localStorage only and can be deleted at any time. */
 export function seedBooks(): Book[] {
   const now = (daysAgo: number) =>
     new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
-  return [
+  const cover = (templateId: string, author: string) => ({
+    templateId,
+    author,
+    publisher: 'LessonLeaf Studio',
+    showAgeBadge: true,
+  });
+  const books: Book[] = [
     {
       id: 'sample-maths',
       title: 'Maths Adventures',
@@ -19,7 +26,8 @@ export function seedBooks(): Book[] {
       language: 'en',
       difficulty: 'easy',
       description: 'A guided workbook that moves from counting to multiplication with friendly challenges.',
-      accent: '#2d6a4f',
+      accent: '#0e9594',
+      cover: cover('bright-classroom', 'Sarah Mitchell'),
       answerKey: true,
       topics: 'addition, subtraction, shapes, times tables',
       createdAt: now(6),
@@ -39,7 +47,8 @@ export function seedBooks(): Book[] {
       language: 'en',
       difficulty: 'easy',
       description: 'Tracing letters, colouring scenes and simple matching games for curious beginners.',
-      accent: '#e07a2f',
+      accent: '#ff6b57',
+      cover: cover('storybook-meadow', 'Emma Wilson'),
       answerKey: false,
       topics: 'letters, colours, animals, matching',
       createdAt: now(14),
@@ -59,12 +68,35 @@ export function seedBooks(): Book[] {
       language: 'en',
       difficulty: 'mixed',
       description: 'A mixed puzzle collection with increasing difficulty and a full answer key.',
-      accent: '#5b5bd6',
+      accent: '#7c5cff',
+      cover: cover('puzzle-master', 'James Carter'),
       answerKey: true,
       topics: 'word search, mazes, sudoku, logic puzzles',
       createdAt: now(2),
       updatedAt: now(2),
       isSample: true,
     },
+    {
+      id: 'sample-english',
+      title: 'English Every Day',
+      subtitle: 'Speak, read and write with confidence',
+      category: 'language_learning',
+      creationMode: 'guided',
+      status: 'in_progress',
+      ageRange: 'Ages 9–11',
+      pageCount: 40,
+      pageSize: 'A4',
+      language: 'en',
+      difficulty: 'easy',
+      description: 'Everyday English vocabulary, simple grammar and friendly conversation practice.',
+      accent: '#2ea8e0',
+      cover: cover('english-skills', 'Maria Lopez'),
+      answerKey: true,
+      topics: 'vocabulary, conversation, grammar, reading',
+      createdAt: now(3),
+      updatedAt: now(0),
+      isSample: true,
+    },
   ];
+  return books.map((b) => ({ ...b, cover: b.cover ?? { templateId: defaultTemplateForCategory(b.category).id, author: '', publisher: 'LessonLeaf Studio', showAgeBadge: true } }));
 }

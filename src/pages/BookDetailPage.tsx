@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { useBooks } from '../context/BooksContext';
 import { categoryById } from '../features/books/categories';
+import { templateById } from '../features/covers/templates';
 import BookCover from '../components/BookCover';
 import { Button, ButtonLink, Card, StatusBadge } from '../components/ui';
 
@@ -90,6 +91,18 @@ export default function BookDetailPage() {
               <div>
                 <dt>Difficulty</dt>
                 <dd>{book.difficulty}</dd>
+              </div>
+              <div>
+                <dt>Cover design</dt>
+                <dd>{templateById(book.cover?.templateId).name}</dd>
+              </div>
+              <div>
+                <dt>Author</dt>
+                <dd>{book.cover?.author?.trim() ? book.cover.author : '—'}</dd>
+              </div>
+              <div>
+                <dt>Publisher</dt>
+                <dd>{book.cover?.publisher?.trim() ? book.cover.publisher : 'LessonLeaf Studio'}</dd>
               </div>
               <div>
                 <dt>Answer key</dt>

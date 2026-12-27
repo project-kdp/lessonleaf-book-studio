@@ -1,4 +1,4 @@
-import { BookOpen, Puzzle, Shapes, type LucideIcon } from 'lucide-react';
+import { BookOpen, Languages, Puzzle, Shapes, type LucideIcon } from 'lucide-react';
 import type { BookCategory } from './types';
 
 export interface CategoryMeta {
@@ -20,7 +20,7 @@ export const CATEGORIES: CategoryMeta[] = [
       'Structured learning pages for school subjects — maths, English, science and more — with exercises that build confidence step by step.',
     examples: ['Maths practice', 'Handwriting', 'Reading comprehension', 'Science units'],
     icon: BookOpen,
-    accent: '#2d6a4f',
+    accent: '#0e9594',
   },
   {
     id: 'childrens_activity',
@@ -30,7 +30,7 @@ export const CATEGORIES: CategoryMeta[] = [
       'Colouring, tracing, matching and creative tasks designed for younger children, with bright themes and gentle guidance.',
     examples: ['Colouring pages', 'Tracing & letters', 'Matching games', 'Dot-to-dot'],
     icon: Shapes,
-    accent: '#e07a2f',
+    accent: '#ff6b57',
   },
   {
     id: 'puzzle_book',
@@ -40,7 +40,17 @@ export const CATEGORIES: CategoryMeta[] = [
       'Word searches, crosswords, mazes, Sudoku and logic puzzles graded by difficulty — with an optional answer key at the back.',
     examples: ['Word search', 'Crossword', 'Mazes', 'Sudoku & logic'],
     icon: Puzzle,
-    accent: '#5b5bd6',
+    accent: '#7c5cff',
+  },
+  {
+    id: 'language_learning',
+    name: 'Language Learning Books',
+    tagline: 'English & world languages',
+    description:
+      'Speaking, reading and writing practice for English learners and world-language students — vocabulary, grammar and everyday conversation built step by step.',
+    examples: ['English skills', 'Vocabulary builders', 'Conversation practice', 'Grammar workbooks'],
+    icon: Languages,
+    accent: '#2ea8e0',
   },
 ];
 

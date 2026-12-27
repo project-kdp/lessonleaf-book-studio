@@ -1,5 +1,6 @@
-import type { Book, BookDraftInput } from './types';
+import type { Book, BookDraftInput, CoverConfig } from './types';
 import { seedBooks } from './seed';
+import { defaultTemplateForCategory } from '../covers/templates';
 
 /**
  * Book storage.
@@ -8,7 +9,8 @@ import { seedBooks } from './seed';
  * works offline / without credentials. A Supabase repository implementing
  * this same interface is the Phase 2 drop-in once auth is enabled —
  * the database schema and RLS policies are already in place
- * (see supabase/migrations/ and docs/DATABASE.md).
+ * (see supabase/migrations/ and docs/DATABASE.md). The structured
+ * `cover` config maps to the `books.cover_config` jsonb column.
  */
 export interface BookRepository {
   list(): Book[];
@@ -20,15 +22,36 @@ export interface BookRepository {
 
 const STORAGE_KEY = 'lessonleaf.books.v1';
 
+export function defaultCoverFor(category: Book['category']): CoverConfig {
+  return {
+    templateId: defaultTemplateForCategory(category).id,
+    author: '',
+    publisher: 'LessonLeaf Studio',
+    showAgeBadge: true,
+  };
+}
+
+/** Fill in cover config for books saved before the cover system existed,
+ *  so existing projects keep working with no data loss. */
+export function normalizeBook(raw: Book): Book {
+  const cover: CoverConfig = {
+    ...defaultCoverFor(raw.category),
+    ...(raw.cover ?? {}),
+  };
+  if (!cover.templateId) cover.templateId = defaultTemplateForCategory(raw.category).id;
+  return { ...raw, cover };
+}
+
 function readAll(): Book[] {
   try {
     const raw = localStorage.getItem(STORAGE_KEY);
     if (raw === null) {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(seedBooks()));
-      return seedBooks();
+      const seeds = seedBooks();
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(seeds));
+      return seeds;
     }
     const parsed = JSON.parse(raw) as Book[];
-    return Array.isArray(parsed) ? parsed : [];
+    return (Array.isArray(parsed) ? parsed : []).map(normalizeBook);
   } catch {
     return seedBooks();
   }
@@ -49,6 +72,7 @@ export const localBookRepository: BookRepository = {
     const now = new Date().toISOString();
     const book: Book = {
       ...input,
+      cover: { ...defaultCoverFor(input.category), ...input.cover },
       id: crypto.randomUUID(),
       status: input.creationMode === 'automatic' ? 'in_progress' : 'draft',
       createdAt: now,
@@ -65,7 +89,7 @@ export const localBookRepository: BookRepository = {
     if (!src) return null;
     const now = new Date().toISOString();
     const copy: Book = {
-      ...src,
+      ...normalizeBook(src),
       id: crypto.randomUUID(),
       title: `${src.title} (copy)`,
       status: 'draft',

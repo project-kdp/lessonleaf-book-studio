@@ -6,6 +6,7 @@ import BooksPage from './pages/BooksPage';
 import CreateBookPage from './pages/CreateBookPage';
 import BookDetailPage from './pages/BookDetailPage';
 import SettingsPage from './pages/SettingsPage';
+import CoverTemplatesPage from './pages/CoverTemplatesPage';
 
 export default function App() {
   return (
@@ -17,6 +18,7 @@ export default function App() {
             <Route path="books" element={<BooksPage />} />
             <Route path="books/new" element={<CreateBookPage />} />
             <Route path="books/:id" element={<BookDetailPage />} />
+            <Route path="cover-templates" element={<CoverTemplatesPage />} />
             <Route path="settings" element={<SettingsPage />} />
             <Route path="*" element={<DashboardPage />} />
           </Route>

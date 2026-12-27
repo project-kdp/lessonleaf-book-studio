@@ -1,27 +1,15 @@
-import { categoryById } from '../features/books/categories';
 import type { Book } from '../features/books/types';
+import BookCoverArt from './covers/BookCoverArt';
 
-/** Stylised book cover rendered from book metadata (no external images). */
+/**
+ * Portrait book cover rendered from the book's structured cover config
+ * (template + palette + author/publisher + age badge) as original SVG.
+ * Same public API as the Phase 1 placeholder cover it replaces.
+ */
 export default function BookCover({ book, large = false }: { book: Book; large?: boolean }) {
-  const meta = categoryById(book.category);
-  const Icon = meta.icon;
   return (
-    <div
-      className={`book-cover ${large ? 'book-cover-lg' : ''}`}
-      style={{ background: `linear-gradient(150deg, ${book.accent}, ${book.accent}cc 55%, #1b4332)` }}
-      aria-hidden="true"
-    >
-      <div className="book-cover-spine" />
-      <div className="book-cover-body">
-        <span className="book-cover-icon">
-          <Icon size={large ? 34 : 24} strokeWidth={1.8} />
-        </span>
-        <span className="book-cover-title">{book.title}</span>
-        {book.subtitle && <span className="book-cover-subtitle">{book.subtitle}</span>}
-        <span className="book-cover-meta">
-          {book.ageRange} · {book.pageCount} pages · {book.pageSize}
-        </span>
-      </div>
+    <div className={`book-cover ${large ? 'book-cover-lg' : ''}`} aria-hidden="true">
+      <BookCoverArt book={book} decorative />
     </div>
   );
 }

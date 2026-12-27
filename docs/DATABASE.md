@@ -10,7 +10,7 @@ One row per user, auto-created by a trigger on `auth.users`.
 `id` (FK → auth.users), `display_name`, `avatar_url`, `plan` (`free|pro|team`), `created_at`, `updated_at`.
 
 ### `books`
-`id`, `user_id` (FK, cascade), `title` (1–200 chars), `subtitle`, `category` ∈ (`educational_workbook`, `childrens_activity`, `puzzle_book`), `creation_mode` ∈ (`automatic`, `guided`, `manual`), `status` ∈ (`draft`, `in_progress`, `ready`, `archived`), `age_range`, `page_count` (1–500), `page_size` ∈ (`A4`, `A5`, `Letter`, `Square`), `language`, `difficulty` ∈ (`easy`, `medium`, `hard`, `mixed`), `description`, `cover_config` jsonb, `settings` jsonb, timestamps. Indexes on `(user_id, updated_at desc)` and `(user_id, category)`.
+`id`, `user_id` (FK, cascade), `title` (1–200 chars), `subtitle`, `category` ∈ (`educational_workbook`, `childrens_activity`, `puzzle_book`, `language_learning`) — language category added by the `add_language_learning_category` migration (applied 27 Dec 2026), `creation_mode` ∈ (`automatic`, `guided`, `manual`), `status` ∈ (`draft`, `in_progress`, `ready`, `archived`), `age_range`, `page_count` (1–500), `page_size` ∈ (`A4`, `A5`, `Letter`, `Square`), `language`, `difficulty` ∈ (`easy`, `medium`, `hard`, `mixed`), `description`, `cover_config` jsonb — structured cover design `{templateId, author, publisher, paletteId, showAgeBadge}` shared by the on-screen preview and the future PDF exporter (see docs/COVER_SYSTEM.md), `settings` jsonb, timestamps. Indexes on `(user_id, updated_at desc)` and `(user_id, category)`.
 
 ### `pages`
 `id`, `book_id` (FK cascade), `user_id` (denormalised for simple RLS), `page_number` (unique per book), `page_type`, `title`, `content` jsonb, timestamps.

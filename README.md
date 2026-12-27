@@ -2,7 +2,9 @@
 
 A professional studio for **creating, editing, customising and exporting original educational workbooks, children's activity books and puzzle books** — with both **Automatic Creation** and **Guided Creation** modes.
 
-> **Phase 1 (this build):** application foundation — dashboard, sidebar navigation, My Books library, Create New Book wizard (mode → category → configure → review), responsive layout, PWA shell, Supabase schema with security policies, and Netlify-ready deployment. Page editor, PDF export, accounts and AI generation arrive in later phases (see Roadmap). Nothing is claimed complete unless implemented and tested.
+> **Phase 1 + visual revision (this build):** premium publishing-studio design — redesigned dashboard (welcome hero, statistics, illustrated category cards, recent books with real covers, quick access), a 12-template original SVG cover design system with live preview in the creation wizard, visual My Books library (grid/list, sorting), responsive layout, PWA shell, Supabase schema with security policies, and Netlify-ready deployment. Page editor, PDF export, accounts and AI generation arrive in later phases (see Roadmap). Nothing is claimed complete unless implemented and tested.
+
+📸 **Design screenshots:** [`docs/screenshots/`](docs/screenshots) — dashboard, My Books, cover template gallery, and the creation wizard. Cover system details: [`docs/COVER_SYSTEM.md`](docs/COVER_SYSTEM.md).
 
 ## Tech stack
 
@@ -38,7 +40,9 @@ src/
   context/BooksContext.tsx book state (repository pattern)
   features/books/          types, categories, local repository, seed data
   components/              ui.tsx, BookCover, layout/AppShell (sidebar+topbar)
-  pages/                   Dashboard, Books, CreateBook, BookDetail, Settings
+  pages/                   Dashboard, Books, CreateBook, BookDetail, CoverTemplates, Settings
+  features/covers/         cover template catalogue (12 designs)
+  components/covers/       SVG cover renderer (preview now, PDF later)
 supabase/migrations/       SQL migrations (source of truth, mirrored in git)
 docs/                      ARCHITECTURE.md · DATABASE.md · DEPLOYMENT.md
 ```
@@ -48,6 +52,7 @@ docs/                      ARCHITECTURE.md · DATABASE.md · DEPLOYMENT.md
 - **[Architecture & roadmap](docs/ARCHITECTURE.md)** — folder structure, data flow, phase plan, decisions for Product Owner approval.
 - **[Database schema](docs/DATABASE.md)** — tables, RLS policies, storage layout, and the proposed Phase 2 tables (assets, exports, generation jobs with quotas).
 - **[Deployment (Netlify + Supabase)](docs/DEPLOYMENT.md)** — step-by-step Netlify setup, env vars, auth redirect URLs.
+- **[Cover design system](docs/COVER_SYSTEM.md)** — the 12 original SVG templates, structured `CoverConfig`, and PDF-export compatibility.
 
 ## Security rules (non-negotiable)
 
@@ -57,7 +62,7 @@ docs/                      ARCHITECTURE.md · DATABASE.md · DEPLOYMENT.md
 
 ## Roadmap
 
-- **Phase 1 — Foundation (this build):** studio shell, create wizard, local library, PWA config, DB schema + RLS, Netlify config.
+- **Phase 1 — Foundation + visual revision (this build):** premium studio design, 12-template cover system, create wizard, local library, PWA config, DB schema + RLS, Netlify config.
 - **Phase 2 — Accounts & editor:** Supabase Auth, cloud book sync, page editor, templates.
 - **Phase 3 — Generation:** Automatic/Guided content generation behind usage quotas (Edge Functions).
 - **Phase 4 — Export:** print-ready PDF export to the private `book-assets` bucket.
