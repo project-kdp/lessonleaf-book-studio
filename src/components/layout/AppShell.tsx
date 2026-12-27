@@ -62,9 +62,14 @@ export default function AppShell({ children }: { children?: ReactNode }) {
 
         <div className="sidebar-footer">
           <div className="sidebar-status">
-            <span className={`dot ${env.supabaseConfigured ? 'dot-ok' : 'dot-warn'}`} />
-            <span>{env.supabaseConfigured ? 'Supabase connected' : 'Local demo mode'}</span>
+            <span className="dot dot-warn" />
+            <span>{env.supabaseConfigured ? 'Supabase connected' : 'Local workspace'}</span>
           </div>
+          <p className="sidebar-version">
+            {env.supabaseConfigured
+              ? 'Backend linked · books saved locally (cloud sync arrives with accounts in Phase 2)'
+              : 'Projects saved in this browser'}
+          </p>
           <p className="sidebar-version">Phase 1 · Design revision v0.2.0</p>
         </div>
       </aside>
@@ -83,9 +88,9 @@ export default function AppShell({ children }: { children?: ReactNode }) {
             <strong>LessonLeaf Book Studio</strong>
           </div>
           <div className="topbar-right">
-            <span className="topbar-pill">
-              <span className={`dot ${env.supabaseConfigured ? 'dot-ok' : 'dot-warn'}`} />
-              {env.supabaseConfigured ? 'Cloud sync ready' : 'Saving on this device'}
+            <span className="topbar-pill" title="Cloud synchronisation activates once accounts launch (Phase 2)">
+              <span className="dot dot-warn" />
+              {env.supabaseConfigured ? 'Supabase connected · local saving' : 'Local workspace'}
             </span>
             <button className="btn topbar-create" onClick={() => navigate('/books/new')}>
               <BookPlus size={16} /> New Book

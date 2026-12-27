@@ -28,11 +28,16 @@ function greeting(): string {
 
 export default function DashboardPage() {
   const { books } = useBooks();
-  const inProgress = books.filter((b) => b.status === 'in_progress' || b.status === 'draft').length;
-  const completed = books.filter((b) => b.status === 'ready').length;
-  const totalPages = books.reduce((sum, b) => sum + b.pageCount, 0);
+  // Statistics reflect the customer's own saved projects only; sample books
+  // are starter examples and are always labelled as such.
+  const ownBooks = books.filter((b) => !b.isSample);
+  const sampleBooks = books.filter((b) => b.isSample);
+  const inProgress = ownBooks.filter((b) => b.status === 'in_progress' || b.status === 'draft').length;
+  const completed = ownBooks.filter((b) => b.status === 'ready').length;
+  const totalPages = ownBooks.reduce((sum, b) => sum + b.pageCount, 0);
   const recent = [...books].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
-  const byCategory = (id: string) => books.filter((b) => b.category === id).length;
+  const byCategory = (id: string) => ownBooks.filter((b) => b.category === id).length;
+  const samplesByCategory = (id: string) => sampleBooks.filter((b) => b.category === id).length;
 
   return (
     <>
@@ -64,7 +69,7 @@ export default function DashboardPage() {
               <strong>
                 <Wand2 size={18} className="mode-link" /> Automatic Creation
               </strong>
-              <p>Describe your idea — the studio drafts the whole book for you to refine.</p>
+              <p>Describe your idea — in Phase 3 the studio will draft the whole book for you to refine.</p>
               <span className="mode-link">
                 Start automatically <ArrowRight size={15} />
               </span>
@@ -87,9 +92,9 @@ export default function DashboardPage() {
         <Card className="stat-card">
           <span className="stat-icon stat-teal"><BookCopy size={24} /></span>
           <div>
-            <strong>{books.length}</strong>
-            <span className="stat-label">Total books</span>
-            <small>in your library</small>
+            <strong>{ownBooks.length}</strong>
+            <span className="stat-label">Your books</span>
+            <small>{sampleBooks.length ? `plus ${sampleBooks.length} labelled samples` : 'in your library'}</small>
           </div>
         </Card>
         <Card className="stat-card">
@@ -112,8 +117,8 @@ export default function DashboardPage() {
           <span className="stat-icon stat-purple"><FileText size={24} /></span>
           <div>
             <strong>{totalPages}</strong>
-            <span className="stat-label">Total pages</span>
-            <small>across all books</small>
+            <span className="stat-label">Target pages</span>
+            <small>planned across your books</small>
           </div>
         </Card>
       </section>
@@ -122,7 +127,7 @@ export default function DashboardPage() {
         {CATEGORIES.map((c) => {
           const Icon = c.icon;
           const count = byCategory(c.id);
-          const pct = books.length ? Math.round((count / books.length) * 100) : 0;
+          const pct = ownBooks.length ? Math.round((count / ownBooks.length) * 100) : 0;
           return (
             <Card key={c.id} className="cat-stat">
               <div className="cat-stat-top">
@@ -133,7 +138,13 @@ export default function DashboardPage() {
               <div className="cat-stat-bar" role="presentation">
                 <div className="cat-stat-fill" style={{ width: `${Math.max(pct, count ? 4 : 0)}%`, background: c.accent }} />
               </div>
-              <small>{pct}% of your library</small>
+              <small>
+                {ownBooks.length
+                  ? `${pct}% of your books${samplesByCategory(c.id) ? ` · +${samplesByCategory(c.id)} sample${samplesByCategory(c.id) > 1 ? 's' : ''}` : ''}`
+                  : samplesByCategory(c.id)
+                    ? `${samplesByCategory(c.id)} sample${samplesByCategory(c.id) > 1 ? 's' : ''} — create your first book`
+                    : 'No books yet'}
+              </small>
             </Card>
           );
         })}
@@ -170,7 +181,12 @@ export default function DashboardPage() {
                   ))}
                 </div>
                 <div className="category-card-foot">
-                  <span className="category-count">{count} {count === 1 ? 'book' : 'books'}</span>
+                  <span className="category-count">
+                    {count} {count === 1 ? 'book' : 'books'}
+                    {samplesByCategory(c.id) > 0 && (
+                      <span className="muted" style={{ fontWeight: 600 }}> · +{samplesByCategory(c.id)} sample{samplesByCategory(c.id) > 1 ? 's' : ''}</span>
+                    )}
+                  </span>
                   <span className="card-cta" style={{ color: c.accent }}>
                     Create <ArrowRight size={15} />
                   </span>
@@ -185,7 +201,7 @@ export default function DashboardPage() {
       <div className="section-head">
         <div>
           <h2>Recently created books</h2>
-          <p>Pick up right where you left off.</p>
+          <p>Pick up right where you left off. Sample books are labelled.</p>
         </div>
         <Link to="/books" className="text-link">
           View my library <ArrowRight size={15} />
@@ -214,8 +230,9 @@ export default function DashboardPage() {
                 </div>
                 <Link to={`/books/${book.id}`} className="book-title-link"><h3>{book.title}</h3></Link>
                 {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
+                {book.isSample && <span className="sample-tag">Sample book</span>}
                 <p className="book-meta">
-                  <span><FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange}</span>
+                  <span><FileText size={14} /> {book.pageCount}-page target · {book.pageSize} · {book.ageRange}</span>
                   <span><CalendarDays size={14} /> Modified {new Date(book.updatedAt).toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })}</span>
                 </p>
                 <div className="book-card-actions">

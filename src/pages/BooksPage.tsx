@@ -108,7 +108,7 @@ export default function BooksPage() {
     <>
       <PageHeader
         title="My Books"
-        subtitle={`${filtered.length} of ${books.length} ${books.length === 1 ? 'book' : 'books'} · your creative library`}
+        subtitle={`${filtered.length} shown · ${books.length} in library${books.some((b) => b.isSample) ? ` (${books.filter((b) => b.isSample).length} labelled samples)` : ''} · target page counts until the page editor launches`}
         actions={
           <ButtonLink to="/books/new">
             <BookPlus size={17} /> Create New Book
@@ -207,7 +207,7 @@ export default function BooksPage() {
                 </Link>
                 {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
                 <p className="book-meta">
-                  <span><FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange}</span>
+                  <span><FileText size={14} /> {book.pageCount}-page target · {book.pageSize} · {book.ageRange}</span>
                   <span><CalendarDays size={14} /> Modified {fmt(book.updatedAt)}</span>
                 </p>
                 {book.isSample && <span className="sample-tag">Sample book</span>}
@@ -245,7 +245,7 @@ export default function BooksPage() {
                 {book.subtitle && <p className="book-subtitle">{book.subtitle}</p>}
                 <p className="book-meta">
                   <span>
-                    <FileText size={14} /> {book.pageCount} pages · {book.pageSize} · {book.ageRange} ·{' '}
+                    <FileText size={14} /> {book.pageCount}-page target · {book.pageSize} · {book.ageRange} ·{' '}
                     {book.creationMode === 'automatic' ? 'Automatic' : 'Guided'}
                   </span>
                   <span>

@@ -34,12 +34,12 @@ export default function SettingsPage() {
                 Supabase database
                 <small>
                   {env.supabaseConfigured
-                    ? `${env.supabaseUrl} — schema & RLS policies in place`
-                    : 'Not configured — running in local demo mode. Add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example).'}
+                    ? `${env.supabaseUrl} — backend linked, but books are saved in this browser for now. Cloud sync activates with customer accounts in Phase 2.`
+                    : 'Local workspace — add VITE_SUPABASE_URL and VITE_SUPABASE_ANON_KEY (see .env.example) to link the backend. Books are saved in this browser.'}
                 </small>
               </span>
-              <span className={`badge ${env.supabaseConfigured ? 'badge-ready' : 'badge-draft'}`}>
-                {env.supabaseConfigured ? 'Connected' : 'Local mode'}
+              <span className={`badge ${env.supabaseConfigured ? 'badge-in_progress' : 'badge-draft'}`}>
+                {env.supabaseConfigured ? 'Linked · local saving' : 'Local workspace'}
               </span>
             </li>
             <li>
@@ -54,9 +54,9 @@ export default function SettingsPage() {
               <MonitorSmartphone size={18} />
               <span>
                 Platforms
-                <small>Web + installable PWA now. Offline shell ready. Windows desktop later (not packaged yet).</small>
+                <small>Web + installable PWA now. Offline app shell included. Windows desktop later (not packaged yet).</small>
               </span>
-              <span className="badge badge-ready">PWA ready</span>
+              <span className="badge badge-in_progress">Configured</span>
             </li>
           </ul>
           {installPrompt && (
@@ -78,9 +78,11 @@ export default function SettingsPage() {
             <Database size={19} /> Local storage (Phase 1)
           </h2>
           <p className="muted">
-            In Phase 1 your books are stored in this browser (localStorage) — {books.length}{' '}
-            {books.length === 1 ? 'book' : 'books'} on this device. Once user accounts are enabled (Phase 2), books
-            will sync to Supabase under your account, protected by Row Level Security.
+            In Phase 1 your books are stored in this browser (localStorage) — {books.filter((b) => !b.isSample).length}{' '}
+            of your books{books.some((b) => b.isSample) ? ` plus ${books.filter((b) => b.isSample).length} sample books` : ''}{' '}
+            on this device. Once user accounts are enabled (Phase 2), your books will sync to Supabase under your
+            account, protected by Row Level Security. Sample books are starter examples only — they are not counted
+            in your dashboard statistics.
           </p>
           {confirmClear ? (
             <div className="danger-row">
@@ -110,7 +112,7 @@ export default function SettingsPage() {
           <dl className="review-list">
             <div>
               <dt>Version</dt>
-              <dd>Phase 1 · v0.1.0</dd>
+              <dd>Phase 1 · visual revision v0.2.1</dd>
             </div>
             <div>
               <dt>Stack</dt>
@@ -118,7 +120,7 @@ export default function SettingsPage() {
             </div>
             <div>
               <dt>AI generation</dt>
-              <dd>Not enabled yet — will ship with agreed usage limits in a later phase.</dd>
+              <dd>Not enabled yet — full AI content generation is planned for Phase 3, with agreed usage limits.</dd>
             </div>
           </dl>
         </Card>

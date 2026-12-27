@@ -42,7 +42,7 @@ export default function BookDetailPage() {
     book.creationMode === 'automatic'
       ? [
           'Review the book settings below and adjust topics or difficulty.',
-          'Phase 2: run Automatic Creation to draft pages (with agreed AI limits).',
+          'Phase 3: run Automatic Creation to draft pages (with agreed AI limits).',
           'Open the editor to customise pages, then export to PDF.',
         ]
       : [
@@ -83,7 +83,7 @@ export default function BookDetailPage() {
                 <dd>{book.ageRange}</dd>
               </div>
               <div>
-                <dt>Pages</dt>
+                <dt>Target pages</dt>
                 <dd>
                   {book.pageCount} · {book.pageSize}
                 </dd>

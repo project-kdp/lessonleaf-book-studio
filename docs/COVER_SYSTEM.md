@@ -39,3 +39,5 @@ The preview SVG and the planned PDF export share one source of truth: `CoverConf
 - `03-cover-templates.png` — all 12 cover templates
 - `04-wizard-mode.png` — creation wizard, Automatic vs Guided
 - `05-wizard-configure-cover.png` — configure step with live cover preview + template picker
+- `06-dashboard-mobile.png` · `07-my-books-mobile.png` · `08-cover-templates-mobile.png` — responsive mobile views (390px, no horizontal overflow)
+- `09-wizard-mobile.png` · `10-wizard-configure-mobile.png` — creation wizard on mobile
