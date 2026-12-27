@@ -1,0 +1,70 @@
+import type { Book } from './types';
+
+/** Sample books shown on first run so the studio feels alive immediately.
+ *  They live in localStorage only and can be deleted at any time. */
+export function seedBooks(): Book[] {
+  const now = (daysAgo: number) =>
+    new Date(Date.now() - daysAgo * 24 * 60 * 60 * 1000).toISOString();
+  return [
+    {
+      id: 'sample-maths',
+      title: 'Maths Adventures',
+      subtitle: 'Numbers, shapes and times tables',
+      category: 'educational_workbook',
+      creationMode: 'guided',
+      status: 'in_progress',
+      ageRange: 'Ages 7–8',
+      pageCount: 48,
+      pageSize: 'A4',
+      language: 'en',
+      difficulty: 'easy',
+      description: 'A guided workbook that moves from counting to multiplication with friendly challenges.',
+      accent: '#2d6a4f',
+      answerKey: true,
+      topics: 'addition, subtraction, shapes, times tables',
+      createdAt: now(6),
+      updatedAt: now(1),
+      isSample: true,
+    },
+    {
+      id: 'sample-colour',
+      title: 'Colour, Trace & Play',
+      subtitle: 'First letters and creative pages',
+      category: 'childrens_activity',
+      creationMode: 'guided',
+      status: 'ready',
+      ageRange: 'Ages 5–6',
+      pageCount: 32,
+      pageSize: 'Square',
+      language: 'en',
+      difficulty: 'easy',
+      description: 'Tracing letters, colouring scenes and simple matching games for curious beginners.',
+      accent: '#e07a2f',
+      answerKey: false,
+      topics: 'letters, colours, animals, matching',
+      createdAt: now(14),
+      updatedAt: now(9),
+      isSample: true,
+    },
+    {
+      id: 'sample-puzzles',
+      title: 'Brain Teasers Vol. 1',
+      subtitle: 'Word searches, mazes and logic',
+      category: 'puzzle_book',
+      creationMode: 'automatic',
+      status: 'draft',
+      ageRange: 'Ages 9–11',
+      pageCount: 60,
+      pageSize: 'A4',
+      language: 'en',
+      difficulty: 'mixed',
+      description: 'A mixed puzzle collection with increasing difficulty and a full answer key.',
+      accent: '#5b5bd6',
+      answerKey: true,
+      topics: 'word search, mazes, sudoku, logic puzzles',
+      createdAt: now(2),
+      updatedAt: now(2),
+      isSample: true,
+    },
+  ];
+}
