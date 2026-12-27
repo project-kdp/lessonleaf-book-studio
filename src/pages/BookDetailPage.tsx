@@ -43,12 +43,12 @@ export default function BookDetailPage() {
       ? [
           'Review the book settings below and adjust topics or difficulty.',
           'Automatic creation is coming soon — when it launches, you can draft pages from your settings and review them first.',
-          'Open the editor to customise pages, then export to PDF.',
+          'Open the editor to customise your pages, then preview the complete book.',
         ]
       : [
-          'The page editor is coming soon — build your pages there step by step.',
-          'Add your own content or use guided templates.',
-          'Export to PDF / print-ready file when you are happy.',
+          'Open the page editor to build your pages step by step.',
+          'Add, arrange and edit pages, headings, text and writing lines.',
+          'Preview the complete book — print-ready PDF export is coming soon.',
         ];
 
   return (
@@ -140,9 +140,9 @@ export default function BookDetailPage() {
             {book.description && <p className="detail-description">{book.description}</p>}
 
             <div className="thesis-actions">
-              <Button disabled title="The page editor is coming soon">
+              <ButtonLink to={`/books/${book.id}/edit`}>
                 <PencilLine size={16} /> Open editor
-              </Button>
+              </ButtonLink>
               <Button variant="secondary" disabled title="PDF export arrives in a later phase">
                 <Download size={16} /> Export
               </Button>
@@ -166,7 +166,7 @@ export default function BookDetailPage() {
                 <Trash2 size={16} /> Delete
               </Button>
             </div>
-            <p className="field-hint">Editor and export are planned for the next phases — the book shell, settings and library are fully working now.</p>
+            <p className="field-hint">Tip: use the editor to add, edit and rearrange pages, then preview the complete book. Print-ready PDF export is coming soon.</p>
           </Card>
 
           <Card>
@@ -185,7 +185,7 @@ export default function BookDetailPage() {
               <FileText size={22} />
               <h3>Page editor</h3>
               <p>Build and edit pages visually in the page editor.</p>
-              <span className="badge badge-phase">Coming soon</span>
+              <span className="badge badge-ready">Available now</span>
             </Card>
             <Card className="mini-feature">
               <KeyRound size={22} />

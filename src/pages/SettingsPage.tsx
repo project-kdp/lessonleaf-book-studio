@@ -1,4 +1,5 @@
-import { useRef, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
+import { Link } from 'react-router-dom';
 import {
   BookCopy,
   CircleHelp,
@@ -8,16 +9,21 @@ import {
   Mail,
   Palette,
   ShieldCheck,
+  LogIn,
+  LogOut,
+  RefreshCw,
   Trash2,
   Upload,
   UserRound,
 } from 'lucide-react';
 import { useBooks } from '../context/BooksContext';
+import { useAuth } from '../context/AuthContext';
 import { getProfile, getReduceMotion, saveProfile, setReduceMotion } from '../lib/profile';
 import { Button, Card, PageHeader } from '../components/ui';
 
 export default function SettingsPage() {
-  const { books, clearOwnBooks, importBooks } = useBooks();
+  const { books, clearOwnBooks, importBooks, syncStatus, syncReport, retrySync } = useBooks();
+  const { user, profile, signOut, updateProfileName, requestPasswordReset } = useAuth();
   const ownBooks = books.filter((b) => !b.isSample);
   const sampleBooks = books.filter((b) => b.isSample);
 
@@ -26,9 +32,46 @@ export default function SettingsPage() {
   const [email, setEmail] = useState(() => getProfile().email);
   const [profileMessage, setProfileMessage] = useState('');
 
-  const saveProfilePrefs = () => {
-    saveProfile({ name: name.trim(), email: email.trim() });
-    setProfileMessage('Your preferences have been saved on this device.');
+  // When signed in, the account profile is the source of truth.
+  useEffect(() => {
+    if (user && profile) {
+      setName(profile.displayName ?? '');
+      setEmail(user.email ?? '');
+    }
+  }, [user, profile]);
+
+  const [savingProfile, setSavingProfile] = useState(false);
+
+  const saveProfilePrefs = async () => {
+    if (user) {
+      setSavingProfile(true);
+      try {
+        const res = await updateProfileName(name.trim());
+        if (res.error) {
+          setProfileMessage(res.error);
+        } else {
+          saveProfile({ name: name.trim(), email: user.email ?? '' });
+          setProfileMessage('Your account name has been saved.');
+        }
+      } catch {
+        setProfileMessage('Could not save your name right now — please try again.');
+      } finally {
+        setSavingProfile(false);
+      }
+    } else {
+      saveProfile({ name: name.trim(), email: email.trim() });
+      setProfileMessage('Your preferences have been saved on this device.');
+    }
+  };
+
+  const sendPasswordReset = async () => {
+    if (!user?.email) return;
+    const res = await requestPasswordReset(user.email);
+    setProfileMessage(
+      res.error
+        ? 'Could not send the reset link right now — please try again shortly.'
+        : `A password reset link was sent to ${user.email}.`,
+    );
   };
 
   // ── Appearance ──
@@ -124,14 +167,56 @@ export default function SettingsPage() {
               </label>
             </div>
           </div>
-          <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>
-            Online accounts are coming soon. For now, your name and email are saved only on this device to
-            personalise your studio — nothing is sent anywhere.
-          </p>
+          {user ? (
+            <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>
+              Signed in as <strong>{user.email}</strong>. Your name and projects sync with your account, so
+              they're available whenever you sign in.
+            </p>
+          ) : (
+            <p className="muted" style={{ fontSize: 13.5, lineHeight: 1.55, marginTop: 8 }}>
+              You're browsing without an account — your projects are saved only on this device. Create a
+              free account any time and your projects here will come with you.{' '}
+              <Link to="/register">Create account</Link>
+            </p>
+          )}
           <div style={{ marginTop: 14, display: 'flex', gap: 12, alignItems: 'center', flexWrap: 'wrap' }}>
-            <Button onClick={saveProfilePrefs}>Save preferences</Button>
+            <Button onClick={() => void saveProfilePrefs()} disabled={savingProfile}>
+              {savingProfile ? 'Saving…' : user ? 'Save name' : 'Save preferences'}
+            </Button>
+            {user && (
+              <>
+                <button className="btn btn-ghost" onClick={() => void sendPasswordReset()}>
+                  <Mail size={15} /> Email me a password reset link
+                </button>
+                <button className="btn btn-ghost" onClick={() => void signOut()}>
+                  <LogOut size={15} /> Sign out
+                </button>
+              </>
+            )}
+            {!user && (
+              <Link to="/login" className="btn btn-ghost">
+                <LogIn size={15} /> Sign in
+              </Link>
+            )}
             {profileMessage && <span className="form-success" role="status">{profileMessage}</span>}
           </div>
+          {user && syncReport && (syncReport.migrated > 0 || syncReport.pulled > 0 || syncReport.conflicts > 0) && (
+            <p className="muted" style={{ fontSize: 13.5, marginTop: 12 }}>
+              Last sync: {syncReport.migrated > 0 && `${syncReport.migrated} project${syncReport.migrated === 1 ? '' : 's'} added to your account`}
+              {syncReport.migrated > 0 && syncReport.pulled > 0 ? ' · ' : ''}
+              {syncReport.pulled > 0 && `${syncReport.pulled} project${syncReport.pulled === 1 ? '' : 's'} brought back`}
+              {syncReport.conflicts > 0 && ` · ${syncReport.conflicts} conflict${syncReport.conflicts === 1 ? '' : 's'} — the most recent version was kept`}
+              .
+            </p>
+          )}
+          {user && syncStatus === 'error' && (
+            <p className="muted" style={{ fontSize: 13.5, marginTop: 12 }}>
+              Sync is having trouble right now. Your latest changes are safe on this device.{' '}
+              <button className="sync-retry" onClick={() => void retrySync()}>
+                <RefreshCw size={13} /> Retry now
+              </button>
+            </p>
+          )}
         </Card>
 
         {/* B · Appearance */}
@@ -182,13 +267,13 @@ export default function SettingsPage() {
             <HardDrive size={20} /> My Books &amp; Storage
           </h2>
           <p style={{ lineHeight: 1.65 }}>
-            Your projects are currently saved on this device and in this browser. Cloud synchronisation will
-            become available when your account features are introduced.
+            Your projects are saved on this device. When you're signed in, they also sync safely to your
+            account so they're there whenever you sign in.
           </p>
           <div className="storage-stats">
             <div>
               <strong>{ownBooks.length}</strong>
-              <span>Your projects on this device</span>
+              <span>{user ? 'Your projects' : 'Your projects on this device'}</span>
             </div>
             <div>
               <strong>{sampleBooks.length}</strong>
@@ -264,8 +349,7 @@ export default function SettingsPage() {
           </h2>
           <p className="muted" style={{ lineHeight: 1.6, fontSize: 14.5 }}>
             Keep a copy of your projects safe. A backup file contains your own projects (examples are not
-            included) and can be restored on this device at any time. Printed PDF export will arrive with your
-            account features.
+            included) and can be restored on this device at any time. Print-ready PDF export is coming soon.
           </p>
           <div style={{ display: 'flex', gap: 10, flexWrap: 'wrap', marginTop: 16 }}>
             <Button variant="secondary" onClick={exportBackup} disabled={ownBooks.length === 0}>
@@ -291,7 +375,7 @@ export default function SettingsPage() {
             </p>
           )}
           <p className="field-hint" style={{ marginTop: 10 }}>
-            <span className="badge badge-phase">Coming soon</span>&nbsp; PDF export of finished books.
+            <span className="badge badge-phase">Coming soon</span>&nbsp; Print-ready PDF export of finished books.
           </p>
         </Card>
 

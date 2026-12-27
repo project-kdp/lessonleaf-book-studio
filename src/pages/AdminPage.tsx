@@ -20,11 +20,16 @@ import { Card, PageHeader } from '../components/ui';
  * Administrator diagnostics.
  *
  * Deliberately NOT linked from customer navigation. Access requires:
- *  1. a valid Supabase session (authentication arrives with accounts), AND
+ *  1. a valid Supabase session, AND
  *  2. the signed-in email listed in VITE_ADMIN_EMAILS (comma-separated).
  * Until both hold, only a locked notice is shown — no diagnostic data,
  * URLs, or integration details are exposed. This page must never be
  * used to store or display secret keys.
+ *
+ * IMPORTANT: VITE_ADMIN_EMAILS is a frontend visibility restriction only,
+ * NOT a security boundary — client-side config is readable by anyone.
+ * All future privileged operations must enforce authorisation on the
+ * server (Supabase RLS / Edge Functions), never in the browser.
  */
 
 type AdminState = 'checking' | 'locked' | 'unlocked';

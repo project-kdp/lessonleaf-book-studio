@@ -120,7 +120,7 @@ export default function BooksPage() {
         subtitle={
           segment === 'examples'
             ? `${filtered.length} example projects created by LessonLeaf for inspiration — separate from your own work`
-            : `${filtered.length} of your projects · target page counts until the page editor launches`
+            : `${filtered.length} of your projects · open a book to edit its pages`
         }
         actions={
           <ButtonLink to="/books/new">

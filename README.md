@@ -2,9 +2,9 @@
 
 A professional studio for **creating, editing, customising and exporting original educational workbooks, children's activity books and puzzle books** — with both **Automatic Creation** and **Guided Creation** modes.
 
-> **Phase 1 + visual revision (this build):** premium publishing-studio design — redesigned dashboard (welcome hero, statistics, illustrated category cards, recent books with real covers, quick access), a 12-template original SVG cover design system with live preview in the creation wizard, visual My Books library (grid/list, sorting), responsive layout, PWA shell, Supabase schema with security policies, and Netlify-ready deployment. Page editor, PDF export, accounts and AI generation arrive in later phases (see Roadmap). Nothing is claimed complete unless implemented and tested.
+> **Phase 2 (this build):** customer accounts are live — registration, sign-in/out, password recovery, profile name management, and secure per-user cloud sync of books and pages (device projects migrate into the account on first sign-in; conflicts keep the most recent version; failed deletions retry automatically). The **page editor** is live: open a book, add/duplicate/delete/reorder pages, edit headings, text, writing lines and checklists, switch layouts (classic / two-column / activity), save locally + to the account, and preview the complete book. Still ahead: print-ready PDF export and automatic/AI page generation (the wizard clearly says "coming soon" until they truly work). Nothing is claimed complete unless implemented and tested.
 
-📸 **Design screenshots:** [`docs/screenshots/`](docs/screenshots) — dashboard, My Books, cover template gallery, and the creation wizard. Cover system details: [`docs/COVER_SYSTEM.md`](docs/COVER_SYSTEM.md).
+📸 **Design screenshots:** [`docs/screenshots/`](docs/screenshots) — dashboard, My Books, cover template gallery, creation wizard, accounts/settings, page editor and book preview (desktop + mobile). Cover system details: [`docs/COVER_SYSTEM.md`](docs/COVER_SYSTEM.md).
 
 ## Tech stack
 
@@ -27,7 +27,7 @@ npm run build                # production build → dist/
 npm run preview              # serve the production build
 ```
 
-Without Supabase env vars the app runs in **local demo mode** (books saved in your browser). With them, the Supabase client connects; book sync to accounts lands in Phase 2.
+Without Supabase env vars the app runs in **guest mode** (books saved only in your browser). With them, accounts and cloud sync are active: sign in and your device projects migrate into your account safely.
 
 ## Project structure
 
@@ -37,10 +37,11 @@ src/
   App.tsx                  routes
   styles.css               design system
   lib/                     env.ts, supabase.ts (publishable key only)
-  context/BooksContext.tsx book state (repository pattern)
-  features/books/          types, categories, local repository, seed data
+  context/AuthContext.tsx  session + customer profile (sign up/in/out, recovery)
+  context/BooksContext.tsx book state + cloud sync/migration/conflict handling
+  features/books/          types, categories, local repository, seed data, cloud mapping, page model
   components/              ui.tsx, BookCover, layout/AppShell (sidebar+topbar)
-  pages/                   Dashboard, Books, CreateBook, BookDetail, CoverTemplates, Settings
+  pages/                   Dashboard, Books, CreateBook, BookDetail, BookEditor, CoverTemplates, Settings, auth pages, gated Admin
   features/covers/         cover template catalogue (12 designs)
   components/covers/       SVG cover renderer (preview now, PDF later)
 supabase/migrations/       SQL migrations (source of truth, mirrored in git)

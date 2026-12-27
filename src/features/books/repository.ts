@@ -22,6 +22,10 @@ export interface BookRepository {
   clearOwn(): void;
   /** Merge restored projects (from a backup file), returning how many were added. */
   importBooks(books: Book[]): number;
+  /** Replace the whole local cache (used after cloud synchronisation). */
+  replaceAll(books: Book[]): void;
+  /** Apply a partial update to a stored book. */
+  update(id: string, patch: Partial<Book>): Book | null;
 }
 
 const STORAGE_KEY = 'lessonleaf.books.v1';
@@ -115,6 +119,25 @@ export const localBookRepository: BookRepository = {
 
   clearOwn() {
     writeAll(readAll().filter((b) => b.isSample));
+  },
+
+  replaceAll(books) {
+    writeAll(books.map(normalizeBook));
+  },
+
+  update(id, patch) {
+    const books = readAll();
+    const index = books.findIndex((b) => b.id === id);
+    if (index === -1) return null;
+    const updated: Book = {
+      ...books[index]!,
+      ...patch,
+      id,
+      updatedAt: new Date().toISOString(),
+    };
+    books[index] = updated;
+    writeAll(books);
+    return updated;
   },
 
   importBooks(restored) {

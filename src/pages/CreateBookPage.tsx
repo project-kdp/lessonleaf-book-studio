@@ -413,7 +413,7 @@ export default function CreateBookPage() {
               </div>
               <p className="muted" style={{ fontSize: 13.5, margin: '10px 0 16px', lineHeight: 1.55 }}>
                 Every template is original artwork rendered live with your title. The chosen design is saved with
-                your book so the future PDF export prints the same cover.
+                your book so that, when print-ready PDF export launches, it prints the same cover.
               </p>
               <div className="template-grid" style={{ gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))' }}>
                 {galleryTemplates.map((t) => {
@@ -488,7 +488,7 @@ export default function CreateBookPage() {
               <p>
                 {draft.creationMode === 'automatic'
                   ? 'Your book will be created as a draft now, ready for you to build. Automatic page creation is coming soon — when it launches, it will use your topics and settings, and you will always review the results first.'
-                  : 'Your book will be created as a draft now, ready for you to build page by page when the page editor launches.'}
+                  : 'Your book will be created as a draft now — open it in the page editor to build your pages one by one.'}
               </p>
             </Card>
           </div>

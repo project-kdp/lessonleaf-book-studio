@@ -17,6 +17,7 @@ import { useBooks } from '../context/BooksContext';
 import { CATEGORIES } from '../features/books/categories';
 import CategoryArt from '../components/CategoryArt';
 import { getProfile } from '../lib/profile';
+import { useAuth } from '../context/AuthContext';
 import BookCover from '../components/BookCover';
 import { ButtonLink, Card, StatusBadge } from '../components/ui';
 
@@ -37,7 +38,8 @@ export default function DashboardPage() {
   const completed = ownBooks.filter((b) => b.status === 'ready').length;
   const totalPages = ownBooks.reduce((sum, b) => sum + b.pageCount, 0);
   const recent = [...ownBooks].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)).slice(0, 3);
-  const profileName = getProfile().name.trim();
+  const { profile } = useAuth();
+  const profileName = (profile?.displayName ?? '').trim() || getProfile().name.trim();
   const byCategory = (id: string) => ownBooks.filter((b) => b.category === id).length;
   const samplesByCategory = (id: string) => sampleBooks.filter((b) => b.category === id).length;
 

@@ -53,3 +53,7 @@ public/           favicon, PWA icons, _redirects (Netlify SPA fallback)
 ## Rules honoured
 
 No paid services added · no Vercel-specific features · no desktop packaging yet · no unlimited AI (generation doesn't exist yet and will be quota-gated by design — see DATABASE.md § generation_jobs) · no secrets in the repo.
+
+## Security note — administrator visibility vs. authorisation
+
+`VITE_ADMIN_EMAILS` only controls whether the `/admin` diagnostics page is *shown* in the browser. It is a frontend visibility restriction, **not a security boundary**: client-side configuration is readable by anyone. All future privileged operations must enforce authorisation server-side (Supabase Row Level Security and/or Edge Functions checking the caller's JWT) — never rely on browser-side checks.
