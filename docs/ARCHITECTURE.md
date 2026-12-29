@@ -1,6 +1,6 @@
 # LessonLeaf Book Studio — Architecture
 
-_For Product Owner review. Decisions marked ⏳ need approval before Phase 2 builds on them._
+_For Product Owner review. Commercial architecture (three products, WarriorPlus, AI billing): see [`THREE_PRODUCT_STRATEGY.md`](THREE_PRODUCT_STRATEGY.md) — PO approval required before product modules are built._
 
 ## Verified integrations (27 Dec 2026)
 
@@ -16,7 +16,7 @@ _For Product Owner review. Decisions marked ⏳ need approval before Phase 2 bui
 - **React + TypeScript + Vite** — fast, typed, trivially portable to Netlify and later to a desktop shell.
 - **React Router 7** — client routes: `/` dashboard, `/books`, `/books/new`, `/books/:id`, `/settings`.
 - **Supabase JS client with the publishable key only.** Service-role key is reserved for future Edge Functions.
-- **Repository pattern for books** (`src/features/books/repository.ts`): Phase 1 implements `localBookRepository` (localStorage, works offline, no credentials needed). Phase 2 adds a Supabase repository behind the same interface — no UI code changes needed.
+- **Repository pattern for books** (`src/features/books/repository.ts`): `localBookRepository` (localStorage, works offline) plus the Phase 2 cloud sync layer (`src/features/books/cloud.ts`) behind the same interface — signed-out guest mode and signed-in sync share one UI.
 - **PWA via `vite-plugin-pwa`** — manifest + Workbox service worker precache the app shell; SPA navigation falls back to `index.html` offline. ⏳ _Decision: offline scope is "app shell + local books" in Phase 1; full offline editing/sync is a later phase._
 - **Styling:** hand-written design system in `src/styles.css` (design tokens, no CSS framework) — zero runtime cost, full control, works offline. Fonts loaded from Google Fonts with system fallbacks.
 
@@ -24,18 +24,19 @@ _For Product Owner review. Decisions marked ⏳ need approval before Phase 2 bui
 
 ```
 src/
-  lib/            env.ts (typed env access) · supabase.ts (client factory)
-  context/        BooksContext (app-wide book state)
-  features/books/ types.ts · categories.ts (the 3 categories) · repository.ts · seed.ts
-  components/     ui.tsx (Button/Card/Badge…) · BookCover.tsx · layout/AppShell.tsx
-  pages/          one file per route
-supabase/migrations/   versioned SQL (mirrors the applied migration)
+  lib/            env.ts (typed env access) · supabase.ts (client factory) · profile.ts
+  context/        AuthContext (session + profile) · BooksContext (books + cloud sync)
+  features/books/ types · categories · repository · seed · cloud.ts (row mapping) · pages.ts (editor page model)
+  features/covers/ 12-template cover catalogue + SVG renderer (BookCoverArt)
+  components/     ui.tsx · BookCover · covers/ · layout/AppShell · AuthLayout
+  pages/          Dashboard, Books, CreateBook, BookDetail, BookEditor, CoverTemplates, Settings, auth pages, gated Admin
+supabase/migrations/   versioned SQL (mirrors the applied migrations)
 public/           favicon, PWA icons, _redirects (Netlify SPA fallback)
 ```
 
 ## Create-book flow (implemented)
 
-1. **Creation mode** — Automatic (studio drafts it for you — engine in Phase 2) vs Guided (step-by-step control).
+1. **Creation mode** — Automatic (studio drafts it for you — AI layer in a later phase; UI is honest future-tense until then) vs Guided (step-by-step control).
 2. **Category** — Educational Workbook · Children's Activity Book · Puzzle Book.
 3. **Configure** — title, subtitle, age range, page size (A4/A5/Letter/Square), difficulty, language, page count (8–200), topics, description, cover colour, answer-key toggle — with a **live cover preview**.
 4. **Review → Create** — saves a draft (`guided`) or work-in-progress (`automatic`) to the library and opens the book page with next steps.
@@ -44,11 +45,15 @@ public/           favicon, PWA icons, _redirects (Netlify SPA fallback)
 
 | Phase | Scope | Status |
 |---|---|---|
-| 1 | Foundation UI, local library, DB schema + RLS, PWA shell, Netlify config | ✅ This build (tested: typecheck + production build) |
-| 2 | Auth + cloud sync (Supabase repository), page editor, templates | ⏳ Needs PO approval of auth approach |
-| 3 | Automatic/Guided generation via Edge Functions **with per-user quotas** | ⏳ Needs PO approval of quota numbers & provider |
-| 4 | PDF/print export to `book-assets` storage | ⏳ |
-| Later | Offline editing polish, Windows desktop app (Tauri/Electron — TBD) | ⏳ Not started, per instructions |
+| 1 | Foundation UI, local library, DB schema + RLS, PWA shell, Netlify config | ✅ Done |
+| 2 | Auth + cloud sync/migration, page editor foundation, profile-on-signup trigger | ✅ Done (`a7fc121`) |
+| 3 | **Shared publishing engine** — print-ready PDF export + KDP validation + export jobs (one engine for all three products) | ⏳ Next build, after PO approves the strategy doc |
+| 4 | Entitlements + WarriorPlus (IPN, Key Generation URL, activation codes, redemption, module gating) | ⏳ Needs PO free-tier boundary + SKU prices |
+| 5 | AI generation layer — provider-independent gateway, allowances/usage ledger, job retries, cost reporting, admin credits | ⏳ Needs PO allowance numbers & provider shortlist |
+| 6 | Three product modules on the shared engine (EduBook · Activity & Puzzle · KDP Publisher) + All-Access bundle | ⏳ After Phases 3–5 |
+| Later | One-time AI credit packs, team licences, offline polish, Windows desktop app (TBD) | ⏳ Not started, per instructions |
+
+Full commercial design, WarriorPlus/AI-billing detail and competitive roadmap: [`THREE_PRODUCT_STRATEGY.md`](THREE_PRODUCT_STRATEGY.md).
 
 ## Rules honoured
 

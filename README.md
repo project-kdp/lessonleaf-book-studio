@@ -51,6 +51,7 @@ docs/                      ARCHITECTURE.md · DATABASE.md · DEPLOYMENT.md
 ## Documentation
 
 - **[Architecture & roadmap](docs/ARCHITECTURE.md)** — folder structure, data flow, phase plan, decisions for Product Owner approval.
+- **[Three-product strategy](docs/THREE_PRODUCT_STRATEGY.md)** — PO-approved direction: one platform, three separately licensed modules (EduBook · Activity & Puzzle · KDP Publisher), WarriorPlus one-time payments with activation codes, and the provider-independent AI billing design. Product modules wait until the shared publishing engine is built and this architecture is approved.
 - **[Database schema](docs/DATABASE.md)** — tables, RLS policies, storage layout, and the proposed Phase 2 tables (assets, exports, generation jobs with quotas).
 - **[Deployment (Netlify + Supabase)](docs/DEPLOYMENT.md)** — step-by-step Netlify setup, env vars, auth redirect URLs.
 - **[Cover design system](docs/COVER_SYSTEM.md)** — the 12 original SVG templates, structured `CoverConfig`, and PDF-export compatibility.

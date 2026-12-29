@@ -24,13 +24,17 @@ RLS is **enabled on every table**; `anon` has no grants. Authenticated users can
 - Storage bucket **`book-assets`** (private): objects stored as `<user_id>/…`; storage policies enforce the same folder rule
 - `updated_at` maintained by trigger; new users get a profile via `handle_new_user()` trigger
 
-## Proposed for later phases (⏳ PO approval — not yet created)
+## Proposed for later phases (⏳ PO approval — not yet created; see THREE_PRODUCT_STRATEGY.md §5)
 
 | Table | Purpose |
 |---|---|
 | `assets` | Uploaded/generated images per book (storage path, mime, size) |
 | `exports` | PDF/export jobs: format, status, storage path, timestamps |
-| `generation_jobs` | AI jobs with `user_id`, `book_id`, config, status, error — **the quota/audit backbone**: usage limits enforced in Edge Functions before any generation runs (no unlimited AI) |
-| `usage_quotas` | Per-user monthly generation allowances by plan |
+| `purchases` | WarriorPlus sale events — `sale_id` unique (idempotency), item → product mapping, event type (sale/refund/dispute/reversal) |
+| `activation_codes` | One-time codes linking purchases to accounts: hash-only storage, single-use redemption, revocation on refund |
+| `user_entitlements` | Which of the three products (+ bundle) each account has unlocked, and the purchase that granted it |
+| `ai_jobs` | AI jobs with `user_id`, `book_id`, config, status, attempts, error — **the quota/audit backbone**: allowances enforced in Edge Functions before any generation runs (no unlimited AI) |
+| `ai_usage_ledger` / `credit_balances` | Immutable spend/refund entries + current generation allowance per user/product, updated transactionally |
+| `admin_audit_log` | Privileged actions (credit grants, manual entitlements) — server-side authorisation only |
 
 Auth note: email sign-up is enabled by default. Before Phase 2 accounts launch, set the Supabase Auth **Site URL** to the Netlify production URL and add `http://localhost:5173/**` + the Netlify domain to the redirect allow-list (see DEPLOYMENT.md).
