@@ -48,12 +48,12 @@ public/           favicon, PWA icons, _redirects (Netlify SPA fallback)
 | 1 | Foundation UI, local library, DB schema + RLS, PWA shell, Netlify config | ✅ Done |
 | 2 | Auth + cloud sync/migration, page editor foundation, profile-on-signup trigger | ✅ Done (`a7fc121`) |
 | 3 | **Shared publishing engine** — print-ready PDF export + KDP validation + export jobs (one engine for all three products) | ⏳ Next build, after PO approves the strategy doc |
-| 4 | Entitlements + WarriorPlus (IPN, Key Generation URL, activation codes, redemption, module gating) | ⏳ Needs PO free-tier boundary + SKU prices |
-| 5 | AI generation layer — provider-independent gateway, allowances/usage ledger, job retries, cost reporting, admin credits | ⏳ Needs PO allowance numbers & provider shortlist |
+| 4 | Licensing + WarriorPlus — entitlements (`EDUBOOK_V1`/`ACTIVITY_V1`/`PUBLISHER_V1`/`ALL_ACCESS_V1`), IPN, KeyGen URL, hashed activation codes, redemption, module gating | ⏳ Needs PO free-tier boundary + SKU prices |
+| 5 | BYOK AI layer — protected Edge Functions, Gemini + OpenAI adapters, session-only customer keys, usage monitor (no credit wallet) | ⏳ Needs PO approval of BYOK spec |
 | 6 | Three product modules on the shared engine (EduBook · Activity & Puzzle · KDP Publisher) + All-Access bundle | ⏳ After Phases 3–5 |
-| Later | One-time AI credit packs, team licences, offline polish, Windows desktop app (TBD) | ⏳ Not started, per instructions |
+| Later | Team licences, optional encrypted BYOK storage (only after separate security review), offline polish, Windows desktop app (TBD) | ⏳ Not started, per instructions |
 
-Full commercial design, WarriorPlus/AI-billing detail and competitive roadmap: [`THREE_PRODUCT_STRATEGY.md`](THREE_PRODUCT_STRATEGY.md).
+Full commercial design and competitive roadmap: [`THREE_PRODUCT_STRATEGY.md`](THREE_PRODUCT_STRATEGY.md). Normative specs: [`COMMERCIAL_LICENSING.md`](COMMERCIAL_LICENSING.md) · [`WARRIORPLUS_INTEGRATION.md`](WARRIORPLUS_INTEGRATION.md) · [`BYOK_SECURITY_AND_USAGE.md`](BYOK_SECURITY_AND_USAGE.md).
 
 ## Rules honoured
 

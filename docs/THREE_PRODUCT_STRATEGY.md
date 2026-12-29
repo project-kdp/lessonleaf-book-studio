@@ -5,6 +5,16 @@ No product-specific implementation begins until this architecture is reviewed an
 Phase 2 (accounts, sync, migration, editor foundation) is already complete and unaffected —
 everything below builds on top of it._
 
+> **⚠️ Revision — 27 Dec 2026 (final PO specification).** The AI-credit/wallet model
+> sketched in §4 below is **superseded** by **BYOK (bring your own AI key)**:
+> customers supply their own Gemini/OpenAI API keys, pay their provider directly,
+> and LessonLeaf keeps no AI credit wallet. Product codes are now **`EDUBOOK_V1`,
+> `ACTIVITY_V1`, `PUBLISHER_V1`, `ALL_ACCESS_V1`** with perpetual major-version
+> licences. Normative detail: [`COMMERCIAL_LICENSING.md`](COMMERCIAL_LICENSING.md) ·
+> [`WARRIORPLUS_INTEGRATION.md`](WARRIORPLUS_INTEGRATION.md) ·
+> [`BYOK_SECURITY_AND_USAGE.md`](BYOK_SECURITY_AND_USAGE.md). §4/§8/§9 below are
+> updated to match; anything still mentioning allowances/credits is historical.
+
 ## 1. The decision in one page
 
 LessonLeaf is **one central platform** containing **three separately sellable products**,
@@ -42,12 +52,12 @@ entitlement server-side — the same rule already documented for admin access: c
 visibility is never a security boundary, and access is **never** granted based on an email
 address or a client-side form alone.
 
-- Product keys: `edubook`, `activity_puzzle`, `kdp_publisher`, `all_access` (bundle → grants the three).
+- Product keys: `EDUBOOK_V1`, `ACTIVITY_V1`, `PUBLISHER_V1`, `ALL_ACCESS_V1` (bundle purchase → grants the three product entitlements, each sourced to that purchase). Licences are perpetual for the purchased major version; bug/security/minor updates included, major upgrades sold separately (see COMMERCIAL_LICENSING.md §1).
 - An **entitlement** is a row linking `user_id → product_key`, sourced from a purchase, with grant/revoke timestamps.
 - Refunds/disputes/reversals **revoke** the entitlement (see §3.4).
 - ⏳ **PO decision — free tier boundary.** Recommended starting point: free accounts keep
   registration, cloud sync, the manual page editor and basic covers; paid modules unlock
-  product template libraries, generation allowances, and (for KDP Publisher) PDF export +
+  product template libraries, BYOK AI generation, and (for KDP Publisher) PDF export +
   KDP validation tooling. Confirm before Phase 4 builds gating.
 
 ## 3. WarriorPlus integration design
@@ -97,7 +107,7 @@ Both paths create/redundantly-reference the same purchase record, keyed by Warri
 - Generated server-side with a cryptographically secure random generator (≥128 bits entropy), human-readable grouping.
 - **Stored only as a SHA-256 hash** (with a short non-secret lookup prefix); the plaintext is shown to WarriorPlus/the customer exactly once.
 - Unique (DB constraint), **single-use**: redemption atomically marks `redeemed_at` + `redeemed_by`; second use is rejected.
-- Bound to one product (or credit pack, §4.5) and to its originating purchase.
+- Bound to one product and to its originating purchase (and purchase email — see the final licensing spec).
 - Redemption requires an authenticated session and runs as a database RPC with RLS — never a client-side check.
 - Codes can be revoked (refund/dispute) and expire if the PO chooses an expiry window. ⏳
 
@@ -121,46 +131,29 @@ Test-mode sales for each SKU (3 products + bundle) verified end-to-end: IPN → 
 redemption → module unlock → refund → module lock. Ops can look up any purchase/code in an
 admin view (server-side authorisation only).
 
-## 4. AI billing architecture
+## 4. AI: BYOK (bring your own AI key)
 
 **Principle:** LessonLeaf supplies the AI through our own backend. Customers never need a
 ChatGPT/Gemini/Arena consumer subscription and never see an API key. The layer is
 **provider-independent** so providers can be swapped without touching product code.
 
-### 4.1 Gateway
+### 4.1–4.3 BYOK model (supersedes the credit design)
 
-- Edge Functions `ai-generate` (text) and `ai-generate-image`, callable only with a valid user JWT.
-- Before any provider call, the gateway verifies: signed in → module entitlement → sufficient allowance. **No check, no spend.**
-- Provider adapters behind one internal interface (`generateText`, `generateImage`); first adapter targets an OpenAI-compatible API; Gemini/others can be added later. API keys exist only as Edge Function secrets.
-- All output lands in the existing structured page model (`pages.content`), ready for the editor and export engine — AI drafts, humans always review before publishing.
+Full specification: [`BYOK_SECURITY_AND_USAGE.md`](BYOK_SECURITY_AND_USAGE.md). Summary:
 
-### 4.2 Allowances, usage tracking & costs
-
-- Every user has a **generation allowance** (credits) scoped by product/plan tier. ⏳ PO to set opening numbers.
-- **Book-size-based costing:** text generation is priced by planned size (e.g. pages × words-per-page band) so a 100-page workbook costs predictably more than a 12-page mini-book — quoted to the customer *before* generation starts.
-- **Image costing:** per-image charge, quoted up front (cover art / illustrations).
-- Every spend writes an immutable **usage ledger** entry (user, job, type, provider/model, units, cost, timestamp) — this is the audit trail and powers cost reporting.
-- Balance changes are atomic (single database transaction/RPC): no double-spend under retries or double-clicks.
-
-### 4.3 Jobs, retries & failures
-
-Generation runs as tracked **jobs** (`queued → running → succeeded | failed`), never as fire-and-forget:
-
-- Failed jobs retry with backoff (bounded attempts), then fail cleanly.
-- A failed job **refunds its allowance** automatically — customers never pay for our errors.
-- Partial successes (e.g. 40 of 50 pages generated) keep the finished pages and refund the rest.
-- Job history is visible to the customer ("your generations") and to admins.
-
-### 4.4 Cost & admin control
-
-- **Generation cost reporting:** admin dashboard aggregating provider spend vs. allowance issued, by day/product/model — so pricing stays profitable.
-- **Administrative credit management:** grant/adjust credits via a server-side admin function (database-backed admin authorisation, audit-logged). Browser-side email lists are *not* sufficient (see §7).
-
-### 4.5 Future credit purchases
-
-Optional one-time **generation credit packs** sold through WarriorPlus as extra SKUs,
-fulfilled through the same IPN pipeline (event → credit grant to the redeeming account).
-No subscriptions required at any tier.
+- **No LessonLeaf AI subscription, no credit wallet.** Customers connect their own
+  **Google Gemini** or **OpenAI** API key and pay their provider directly; copy explains
+  API billing is separate from ChatGPT Plus / Gemini Advanced consumer subscriptions.
+- **Session-only keys (first implementation):** the key lives only in application
+  memory, is sent per request to protected Edge Functions, and is never persisted
+  (no database, no `localStorage`, no logs). Disconnect clears it immediately.
+  Encrypted storage only after a separate security review.
+- Edge Functions verify session + module entitlement before any provider call;
+  provider adapters sit behind one common interface (Gemini/OpenAI first).
+- An append-only **usage monitor** records provider, model, job, operation, units,
+  status, timestamp and estimated cost where reliable — transparency, not billing.
+- Everything deterministic (editor, covers, templates, local projects, puzzle
+  algorithms, rule-based generation, PDF export) works with **no key at all** (§4.6, §6).
 
 ### 4.6 The deterministic-generation advantage
 
@@ -174,13 +167,12 @@ value (prompts, themes, illustrations). This is a structural cost advantage over
 | Table | Purpose |
 |---|---|
 | `purchases` | WarriorPlus sale events: `sale_id` (unique), item, product_key, buyer email (record only), event type, raw payload ref, timestamps |
-| `activation_codes` | `code_hash` (unique), lookup prefix, product_key/credit amount, purchase FK, status (`issued/redeemed/revoked/expired`), redeemed_by/at |
+| `activation_codes` | `code_hash` (unique), lookup prefix, product_key, purchase FK, status (`issued/redeemed/revoked/expired`), redeemed_by/at |
 | `user_entitlements` | user_id, product_key, source purchase/code, granted_at, revoked_at |
-| `product_items` | WarriorPlus item identifier → product_key (or credit pack) |
+| `product_items` | WarriorPlus item identifier → product_key (real item numbers only — see integration spec) |
 | `ai_jobs` | user, book, type, provider/model, quoted cost, status, attempts, error, result summary |
-| `ai_usage_ledger` | immutable spend/refund entries per user |
-| `credit_balances` | current allowance per user/product (maintained transactionally with the ledger) |
-| `admin_audit_log` | privileged actions (credit grants, manual entitlements) |
+| `ai_usage_log` | BYOK usage monitor: user, provider, model, job, operation, units/tokens, status, estimated cost where reliable, timestamp (append-only; **no wallet**) |
+| `admin_audit_log` | privileged actions (manual entitlement changes, code recovery reissues) |
 
 RLS: users can read only their own entitlements/ledger/jobs; writes happen via
 Edge Functions / security-definer RPCs. No client write access to purchases, codes, or balances.
@@ -202,7 +194,7 @@ not three separate publishing stacks.
 
 - Publishable key + RLS in the browser; **service-role key and all provider/WarriorPlus secrets server-side only** (Edge Function secrets).
 - IPN security-key validation, HTTPS, idempotency, single-use hashed codes; never grant access from email or form submissions.
-- Admin capabilities (credits, entitlements, cost reports) authorised **on the server** via database-backed roles — `VITE_ADMIN_EMAILS` remains a visibility hint only, never the enforcement mechanism.
+- Admin capabilities (entitlements, purchase lookups, usage reports) authorised **on the server** via database-backed roles — `VITE_ADMIN_EMAILS` remains a visibility hint only, never the enforcement mechanism.
 
 ## 8. Build sequence & competitive roadmap
 
@@ -211,13 +203,14 @@ not three separate publishing stacks.
 | Phase 1 ✅ | Foundation UI, local library, schema + RLS, PWA, covers | Done |
 | Phase 2 ✅ | Accounts, cloud sync + migration, page editor foundation | Done (`a7fc121`) |
 | **Phase 3 → next** | **Shared publishing engine:** PDF export + KDP validation + export jobs | This document approved |
-| Phase 4 | Entitlements + WarriorPlus: IPN, KeyGen URL, activation codes, redemption, module gating, admin purchase view | PO confirms free-tier boundary + SKU prices |
-| Phase 5 | AI generation layer: gateway, allowances/ledger, job retries, cost reporting, admin credits; first text generation into the page model | PO confirms allowance numbers + provider shortlist |
+| Phase 4 | Licensing + WarriorPlus: entitlements (`EDUBOOK_V1`/`ACTIVITY_V1`/`PUBLISHER_V1`/`ALL_ACCESS_V1`), IPN, KeyGen URL, hashed activation codes, redemption, module gating, admin purchase view | PO confirms free-tier boundary + SKU prices |
+| Phase 5 | BYOK AI layer: protected Edge Functions, Gemini + OpenAI adapters, session-only keys, usage monitor; first generation into the page model | PO approves BYOK security spec |
 | Phase 6 | The three product modules on the shared engine: EduBook content packs · Activity & Puzzle deterministic generators · KDP Publisher polish — plus the All-Access bundle SKU | PO launches per product |
-| Later | One-time AI credit packs · team licences · offline polish · desktop app (still deferred per standing constraints) | ⏳ |
+| Later | Team licences · optional encrypted BYOK storage (only after separate security review) · offline polish · desktop app (still deferred per standing constraints) | ⏳ |
 
 **Competitive positioning:** one-time pricing instead of competitor subscriptions;
-no "bring your own API key" friction; deterministic puzzle generation for near-zero
+honest BYOK AI — pay your provider directly, never forced into a LessonLeaf AI
+subscription; deterministic puzzle generation for near-zero
 marginal cost; KDP-ready export included rather than bolted on; one account/library
 feeds all three products, so each module makes the others more valuable.
 
@@ -225,8 +218,8 @@ feeds all three products, so each module makes the others more valuable.
 
 1. **Free-tier boundary** (§2) — what stays free vs. module-locked.
 2. **WarriorPlus catalogue** — product names/prices for the 3 modules + bundle; item identifiers to be created in WarriorPlus.
-3. **Generation allowances** — opening credit amounts per tier and book-size price bands (§4.2).
-4. **AI provider shortlist** — first adapter target (recommendation: an OpenAI-compatible API for text + images under one contract).
+3. **BYOK scope** — session-only keys for the first implementation (recommended; spec §2), Gemini + OpenAI as the first adapters (fixed by the final spec).
+4. **Licence versioning** — V1 perpetual licences now; how future V2 upgrades are packaged/priced (§1 of the licensing spec).
 5. **Public HTTPS endpoints** — IPN/KeyGen need the production Netlify domain live first (see DEPLOYMENT.md §2: Supabase Auth URLs + custom SMTP).
 6. **Activation-code expiry** — everlasting codes vs. redemption window (§3.3).
 

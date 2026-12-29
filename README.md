@@ -51,7 +51,8 @@ docs/                      ARCHITECTURE.md · DATABASE.md · DEPLOYMENT.md
 ## Documentation
 
 - **[Architecture & roadmap](docs/ARCHITECTURE.md)** — folder structure, data flow, phase plan, decisions for Product Owner approval.
-- **[Three-product strategy](docs/THREE_PRODUCT_STRATEGY.md)** — PO-approved direction: one platform, three separately licensed modules (EduBook · Activity & Puzzle · KDP Publisher), WarriorPlus one-time payments with activation codes, and the provider-independent AI billing design. Product modules wait until the shared publishing engine is built and this architecture is approved.
+- **[Three-product strategy](docs/THREE_PRODUCT_STRATEGY.md)** — PO-approved direction: one platform, three separately licensed modules (EduBook · Activity & Puzzle · KDP Publisher), WarriorPlus one-time payments with activation codes, and BYOK AI. Product modules wait until the shared publishing engine is built and this architecture is approved.
+- **[Commercial licensing](docs/COMMERCIAL_LICENSING.md)** · **[WarriorPlus integration](docs/WARRIORPLUS_INTEGRATION.md)** · **[BYOK security & usage](docs/BYOK_SECURITY_AND_USAGE.md)** — final PO specs: perpetual V1 licences (`EDUBOOK_V1`/`ACTIVITY_V1`/`PUBLISHER_V1`/`ALL_ACCESS_V1`), IPN/KeyGen/API-V2 design with idempotency and hashed single-use codes, and session-only bring-your-own-key AI (Gemini/OpenAI adapters, usage monitor, no credit wallet).
 - **[Database schema](docs/DATABASE.md)** — tables, RLS policies, storage layout, and the proposed Phase 2 tables (assets, exports, generation jobs with quotas).
 - **[Deployment (Netlify + Supabase)](docs/DEPLOYMENT.md)** — step-by-step Netlify setup, env vars, auth redirect URLs.
 - **[Cover design system](docs/COVER_SYSTEM.md)** — the 12 original SVG templates, structured `CoverConfig`, and PDF-export compatibility.

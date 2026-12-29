@@ -33,8 +33,8 @@ RLS is **enabled on every table**; `anon` has no grants. Authenticated users can
 | `purchases` | WarriorPlus sale events — `sale_id` unique (idempotency), item → product mapping, event type (sale/refund/dispute/reversal) |
 | `activation_codes` | One-time codes linking purchases to accounts: hash-only storage, single-use redemption, revocation on refund |
 | `user_entitlements` | Which of the three products (+ bundle) each account has unlocked, and the purchase that granted it |
-| `ai_jobs` | AI jobs with `user_id`, `book_id`, config, status, attempts, error — **the quota/audit backbone**: allowances enforced in Edge Functions before any generation runs (no unlimited AI) |
-| `ai_usage_ledger` / `credit_balances` | Immutable spend/refund entries + current generation allowance per user/product, updated transactionally |
-| `admin_audit_log` | Privileged actions (credit grants, manual entitlements) — server-side authorisation only |
+| `ai_jobs` | BYOK generation jobs with `user_id`, `book_id`, provider/model, status, attempts, error — recorded for the usage monitor; entitlement checked in Edge Functions before any provider call (customers pay their own provider; **no credit wallet**) |
+| `ai_usage_log` | Append-only BYOK usage monitor: provider, model, operation, units/tokens, success/failure, timestamp, estimated provider cost where reliable |
+| `admin_audit_log` | Privileged actions (manual entitlement changes, code-recovery reissues) — server-side authorisation only |
 
 Auth note: email sign-up is enabled by default. Before Phase 2 accounts launch, set the Supabase Auth **Site URL** to the Netlify production URL and add `http://localhost:5173/**` + the Netlify domain to the redirect allow-list (see DEPLOYMENT.md).
